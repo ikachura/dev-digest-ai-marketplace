@@ -1,0 +1,44 @@
+# Checks that the catalog site can be built from a pull request. Publishes nothing.
+name: site-build
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the index needs all release tags
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: The lockfile names only the public registry
+        run: |
+          if grep -nE '"resolved": "' site/package-lock.json | grep -v '"resolved": "https://registry.npmjs.org/'; then
+            echo "site/package-lock.json contains an address of another registry" >&2
+            exit 1
+          fi
+      - name: Test the index script
+        run: node --test scripts/build-index.test.mjs
+      - name: Build the index
+        run: node scripts/build-index.mjs
+      - name: Install
+        run: npm ci
+        working-directory: site
+      - name: Test the site
+        run: npm test
+        working-directory: site
+      - name: Build the site
+        run: npm run build
+        working-directory: site
