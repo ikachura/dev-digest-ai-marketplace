@@ -1,0 +1,10 @@
+{
+  "name": "engineering-paved-path",
+  "version": "1.0.0",
+  "description": "Twelve engineering skills for TypeScript web projects: React, Next.js, Fastify, Drizzle, PostgreSQL, Zod, TypeScript, tests, security, Mermaid diagrams, and backend and frontend architecture by the role of the code.",
+  "author": { "name": "ikachura" },
+  "homepage": "https://github.com/ikachura/dev-digest-ai-marketplace/tree/main/plugins/engineering-paved-path",
+  "repository": "https://github.com/ikachura/dev-digest-ai-marketplace",
+  "license": "MIT",
+  "keywords": ["skills", "typescript", "react", "nextjs", "fastify", "drizzle", "postgresql", "zod", "security", "architecture"]
+}

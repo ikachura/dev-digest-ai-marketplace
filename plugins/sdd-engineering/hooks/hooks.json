@@ -1,0 +1,25 @@
+{
+  "description": "Keeps plan-verifier read-only and spec-creator inside the spec folder. Every other caller passes unchanged.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.sh\" readonly-bash.mjs verify sdd-engineering:plan-verifier"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.sh\" spec-write.mjs spec sdd-engineering:spec-creator"
+          }
+        ]
+      }
+    ]
+  }
+}

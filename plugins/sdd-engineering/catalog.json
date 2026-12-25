@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "status": "experimental",
+  "supportChannel": {
+    "label": "GitHub Issues",
+    "url": "https://github.com/ikachura/dev-digest-ai-marketplace/issues"
+  },
+  "networkAccess": {
+    "used": true,
+    "details": "Only the optional cross-model-review step: with your consent it sends the plan, the spec and code to OpenAI through your own Codex CLI."
+  },
+  "secrets": [],
+  "lastEval": null,
+  "deprecation": null
+}
