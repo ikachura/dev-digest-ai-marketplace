@@ -63,7 +63,7 @@ describe("QuickSearch", () => {
     fireEvent.keyDown(window, { key: "k", code: "KeyK" });
     fireEvent.keyDown(window, { key: "K", code: "KeyK", ctrlKey: true, shiftKey: true });
     expect(screen.queryByRole("dialog")).toBeNull();
-    const notPrevented = fireEvent.keyDown(window, { key: "л", code: "KeyK", ctrlKey: true });
+    const notPrevented = fireEvent.keyDown(window, { key: "\u043b", code: "KeyK", ctrlKey: true });
     expect(notPrevented).toBe(false);
     expect(screen.getByRole("dialog")).toBeTruthy();
   });
