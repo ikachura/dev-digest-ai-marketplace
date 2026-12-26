@@ -322,7 +322,21 @@
       "label": "live-checks: version evidence",
       "limitUsd": 0.1,
       "costUsd": 0.1
+    },
+    {
+      "id": "4df1901b6ee1",
+      "date": "2026-12-26",
+      "label": "session 1.0.0",
+      "limitUsd": 0.1,
+      "costUsd": 0.002129
+    },
+    {
+      "id": "a67738bdab35",
+      "date": "2026-12-26",
+      "label": "smoke smoke-1.0.0",
+      "limitUsd": 0.8,
+      "costUsd": 0.205081
     }
   ],
-  "totalUsd": 14.148308
+  "totalUsd": 14.355518
 }
