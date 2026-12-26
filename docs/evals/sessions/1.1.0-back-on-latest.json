@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "label": "1.1.0-back-on-latest",
+  "date": "2026-12-26",
+  "source": "event system/init of the session trace",
+  "claudeCodeVersion": "2.1.352",
+  "plugins": [
+    {
+      "name": "sdd-engineering",
+      "version": "1.1.0",
+      "marketplace": "dev-digest-ai-marketplace"
+    },
+    {
+      "name": "engineering-paved-path",
+      "version": "1.0.0",
+      "marketplace": "dev-digest-ai-marketplace"
+    },
+    {
+      "name": "research-tools",
+      "version": "1.0.0",
+      "marketplace": "dev-digest-ai-marketplace"
+    },
+    {
+      "name": "architecture-review",
+      "version": "1.0.1",
+      "marketplace": "dev-digest-ai-marketplace"
+    }
+  ]
+}

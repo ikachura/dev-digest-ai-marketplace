@@ -107,7 +107,7 @@ Both marketplaces stay registered. Only one copy of each plugin should be enable
 
 ## The whole path from an empty state
 
-Get 1.0.0, update, and return. It works once 1.1.0 is released, in a project without these plugins:
+Get 1.0.0, update, and return. Start in a project without these plugins:
 
 ```bash
 claude plugin marketplace add ikachura/dev-digest-ai-marketplace#sdd-engineering--v1.0.0 --scope project
@@ -118,7 +118,7 @@ claude plugin update sdd-engineering@dev-digest-ai-marketplace --scope project
 
 After the second command `sdd-engineering` is 1.0.0; its dependencies are the newest tagged 1.x versions. The third switches the source of the same marketplace and keeps 1.0.0 installed. The fourth brings 1.1.0. Then use [Return to stable](#return-to-stable). Check each state with `claude plugin list --json` and start a new session.
 
-These steps were tried with test plugins in a test marketplace; the run on the released versions of this repository follows the release.
+These steps were run on the released versions on 2026-12-26, from an empty Claude Code configuration. The states of the demo project are in [Installed versions](evals/INSTALLED.md).
 
 ## Release notes on the evals
 
