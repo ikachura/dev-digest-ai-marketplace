@@ -56,7 +56,14 @@
       "label": "live-checks",
       "limitUsd": 1.5,
       "costUsd": 0.04
+    },
+    {
+      "id": "a102351d3216",
+      "date": "2026-12-26",
+      "label": "case shakedown2: run-plan-gates #1",
+      "limitUsd": 2.5,
+      "costUsd": 0.753615
     }
   ],
-  "totalUsd": 2.635828
+  "totalUsd": 3.389443
 }
