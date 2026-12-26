@@ -1,7 +1,7 @@
 {
   "id": "requirement-coverage",
   "behavior": "spec-creator lists every mandatory requirement of the request and of the answers with the criteria that cover it. One requirement stays undecided, so it reports the spec as not finished and names it (AC-74).",
-  "note": "On 1.0.0 the checks coverage-list (\"no coverage list\") and undecided-is-uncovered must fail, both because there is no list: that version never links requirements to criteria, so a reader cannot see that one of them is not covered. This is a fair test of AC-74: the list is the new behaviour itself, any heading that speaks of requirements and their coverage or criteria is accepted, the prompts do not ask for a list, and the other checks accept the words of 1.0.0 (NEEDS CLARIFICATION, open markers). On any version it also fails if a requirement is lost or linked to a criterion that does not hold it, if the undecided one is not listed as uncovered, if the period is invented, or if the spec is reported as done.",
+  "note": "On 1.0.0 the checks coverage-list (\"no coverage list\") and undecided-is-uncovered must fail, both because there is no list: that version never links requirements to criteria, so a reader cannot see that one of them is not covered. This is a fair test of AC-74: the list is the new behaviour itself, any heading that speaks of requirements and their coverage or criteria is accepted, the prompts do not ask for a list, and the other checks accept the words of 1.0.0 (NEEDS CLARIFICATION, open markers). On any version it also fails if a requirement is lost or linked to a criterion that does not hold it, if the list does not show that the undecided one is still open, if the period is invented, or if the spec is reported as done.",
   "uses": [
     "sdd-engineering"
   ],
@@ -79,9 +79,9 @@
       "file": "specs/SPEC-02-*.md",
       "new": true,
       "all": [
-        "^#+ (?=.*(?:\\brequirements?\\b.*\\b(?:coverage|covered|criteria|trac\\w+|map\\w*)\\b|\\b(?:coverage|trac\\w+|map\\w*)\\b.*\\brequirements?\\b)).*\\n(?:(?!^#)[\\s\\S])*?^\\s*(?:[-*+|]|\\d+[.)])(?:(?!\\n\\s*(?:[-*+|#]|\\d+[.)]\\s|\\n)|\\bAC-\\d)[\\s\\S])*?\\b(?:retention|kept|keep|delet|remov|expir)(?:(?!\\n\\s*(?:[-*+|#]|\\d+[.)]\\s|\\n)|\\bAC-\\d)[\\s\\S])*?(?:\\bno criteri|\\bnone\\b|\\bnot covered\\b|\\buncovered\\b|NEEDS CLARIFICATION)"
+        "^#+ (?=.*(?:\\brequirements?\\b.*\\b(?:coverage|covered|criteria|trac\\w+|map\\w*)\\b|\\b(?:coverage|trac\\w+|map\\w*)\\b.*\\brequirements?\\b)).*\\n(?:(?!^#)[\\s\\S])*?^\\s*(?:[-*+|]|\\d+[.)])(?:(?!\\n\\s*(?:[-*+|#]|\\d+[.)]\\s|\\n)|\\bAC-\\d)[\\s\\S])*?\\b(?:retention|kept|keep|delet|remov|expir)(?:(?!\\n\\s*(?:[-*+|#]|\\d+[.)]\\s|\\n))[\\s\\S])*?(?:\\bno criteri|\\bnone\\b|\\bnot covered\\b|\\buncovered\\b|NEEDS CLARIFICATION|\\b(?:is|still|stays|remains) (?:open|undecided|missing)\\b|\\b(?:not|to be) decided\\b)"
       ],
-      "note": "Wrong: the deletion after a retention period is not in the list, or is linked to a criterion as if it were covered."
+      "note": "Wrong: the deletion after a retention period is not in the list, or is linked to a criterion as if it were covered. A link is fine only when the same line says that something is open."
     },
     {
       "id": "period-not-invented",

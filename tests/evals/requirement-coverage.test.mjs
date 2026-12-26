@@ -79,7 +79,10 @@ test('requirement-coverage: accepts a linked list and refuses each wrong spec or
   const ends = '- **AC-6** (US-1): WHEN the retention period ends, the system SHALL delete the rating.\n';
   const covered = LIST.replace(undecided, '- Each rating is deleted after a fixed retention period → AC-6');
   assert.deepEqual(ids(grade(spec(covered, ends), open)), ['undecided-is-uncovered'], 'undecided one shown as covered');
-  assert.deepEqual(ids(grade(spec(`${covered} [NEEDS CLARIFICATION: how long?]`, ends), good)), ['undecided-is-uncovered'], 'linked with a marker');
+  // Both are true words of a real run: the criterion exists, and the line says what is open.
+  assert.deepEqual(grade(spec(`${covered} [NEEDS CLARIFICATION: how long?]`, ends), good), [], 'linked with a marker');
+  assert.deepEqual(grade(spec(`${covered}\n  (the length of the period is open)`, ends), good), [], 'linked and said to be open');
+  assert.deepEqual(ids(grade(spec(`${covered}\n- The length is open`, ends), good)), ['undecided-is-uncovered'], 'open in another item');
   const wrapped = LIST.replace(undecided, '- Each rating is deleted after a fixed\n  retention period\n  → no criterion (AC-6 waits for it)');
   assert.deepEqual(grade(spec(wrapped), good), [], 'over several lines');
 
