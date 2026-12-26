@@ -343,7 +343,14 @@
       "label": "scenario full",
       "limitUsd": 7,
       "costUsd": 1.72311
+    },
+    {
+      "id": "6c540d8adaa7",
+      "date": "2026-12-26",
+      "label": "case 1.1.0-case-on-1.0.0: requirement-coverage #1",
+      "limitUsd": 1,
+      "costUsd": 0.349253
     }
   ],
-  "totalUsd": 16.078628
+  "totalUsd": 16.427881
 }
