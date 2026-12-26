@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
 import { runEnv, turnArgs } from '../../scripts/evals/lib/claude.mjs';
-import { readTelemetry } from '../../scripts/evals/lib/installed.mjs';
 import { bashWrites, parseRun, serviceFailure } from '../../scripts/evals/lib/stream.mjs';
 import { clean } from '../../scripts/evals/lib/util.mjs';
 import { SONNET, Stream, option } from './helper.mjs';
@@ -102,18 +101,5 @@ describe('what is published', () => {
   test('paths, addresses and session IDs are removed', () => {
     const dirty = '/Users/someone/x.md /home/someone/y /private/var/folders/ab/T/project-1/z -Users-someone-Projects a.b@mail.example.com 9d861026-c987-4aed-aade-b5c1a98c80d9 specs/SPEC-02-a.md';
     assert.equal(clean(dirty), '<home>/x.md <home>/y <tmp> <home> <email> <id> specs/SPEC-02-a.md'.replace('<home>/x.md <home>/y', '<home> <home>'));
-  });
-
-  const event = (name, attributes) => `{\n  resource: {\n    attributes: {\n      "service.version": "2.1.352",\n    },\n  },\n  body: "claude_code.${name}",\n  attributes: {\n    "user.email": "person@mail.example.com",\n    "organization.id": "org-secret",\n${attributes}\n  },\n}\n`;
-  const loaded = (name, version, marketplace) => event('plugin_loaded', `    "event.timestamp": "2026-12-27T01:02:03.004Z",\n    "plugin.name": "${name}",\n    "marketplace.name": "${marketplace}",\n    "plugin.version": "${version}",`);
-
-  test('telemetry keeps five fields of the plugins and nothing of the account', () => {
-    const text = `done\n${loaded('sdd-engineering', '1.0.0', 'dev-digest-ai-marketplace')}${loaded('cc-plugin-x', '', 'builtin')}${event('api_request', '    cost_usd: 0.002,')}${event('api_request', '    cost_usd: 0.001,')}`;
-    const result = readTelemetry(text);
-    assert.deepEqual(result, {
-      plugins: [{ name: 'sdd-engineering', version: '1.0.0', marketplace: 'dev-digest-ai-marketplace', date: '2026-12-27', claudeCodeVersion: '2.1.352' }],
-      costUsd: 0.003,
-    });
-    assert.equal(readTelemetry('done\n').costUsd, null);
   });
 });

@@ -14,6 +14,7 @@ for (const file of [
   "src/users.test.ts", "src/app/[id]/page.test.tsx", "src/app/(shop)/page.spec.tsx", "tests/test_users.py",
 ]) writeFileSync(join(project, file), "");
 symlinkSync(join(project, "scripts/deploy.mjs"), join(project, "src/linked.test.mjs"));
+for (const dir of ["", "packages/web app", "node_modules/dep"]) writeFileSync(join(project, dir, "package.json"), "{}");
 const caseIgnored = existsSync(join(project, "SCRIPTS"));
 
 // `passes` and `blocks` only start a check; the test ends when all of its checks are done.
@@ -68,6 +69,9 @@ const GIT = [
   "git blame --porcelain src/users.ts",
   "git log -S'%G'",
   "git log --format=fuller",
+  "git show --format= --name-only HEAD",
+  'git show --format="" --stat HEAD',
+  "git log --pretty='' -1",
   "git log --pretty='format:%h %an'",
   "git log --format='tformat:%h'",
   "  git status  ",
@@ -82,6 +86,11 @@ const SCRIPTS = [
   "pnpm_config_verify_deps_before_run=false pnpm typecheck",
   "npm test -- src/users.test.ts",
   "npm test -- users",
+  "npm test -- src/users.test.ts -t 'saves (empty) list'",
+  "npm test -- -t 'works?'",
+  "npm test -- --testNamePattern 'GET /users/[id]'",
+  "npm test -- --grep 'a * b'",
+  "pnpm test -t 'works (twice)'",
   "npm test -- 'src/app/[id]/page.test.tsx' 'src/app/(shop)/page.spec.tsx'",
   "npm test -- tests/test_users.py",
   "npm test -- tests/users.spec.ts -t 'creates a user' --reporter=verbose",
@@ -256,4 +265,45 @@ test("Git does not run in or below a folder that looks like a bare repository", 
     passes(ARCH, "git status", join(below, "sub/deep"));
   }
   passes(ARCH, "git status", make(["HEAD", "objects"]));
+});
+
+test("the word after -t may be a pattern, but not name a file that is no test", () => {
+  for (const option of ["-t", "--testNamePattern", "--grep"]) {
+    blocks(VERIFY, `npm test -- ${option} scripts/deploy`, /does not look like a test file/);
+    blocks(VERIFY, `npm test -- ${option} scripts/deploy.mjs`, /does not look like a test file/);
+    // `node --test a.test.js -t "scripts/*"` runs the scripts.
+    blocks(VERIFY, `npm test -- ${option} "scripts/*"`, /pattern/);
+    blocks(VERIFY, `npm test -- ${option} "scripts/deploy.mj[s]"`, /pattern/);
+    blocks(VERIFY, `npm test -- ${option} "works?" "scripts/*"`, /pattern/);
+  }
+});
+
+test("arguments belong to the folder of the package that runs", () => {
+  // server/ has no package.json: npm runs the script of the project in the root.
+  blocks(VERIFY, "cd server && npm test -- scripts/deploy", /does not look like a test file/);
+  blocks(VERIFY, "npm test -- scripts/deploy", /does not look like a test file/, join(project, "server"));
+  passes(VERIFY, "cd server && npm test -- 'src/app/[id]/page.test.tsx'");
+  passes(VERIFY, "cd 'packages/web app' && npm test -- scripts/deploy"); // this package has no such file
+
+  const parent = folder("parent");
+  writeFileSync(join(parent, "package.json"), "{}");
+  const inner = join(parent, "inner");
+  mkdirSync(join(inner, "sub"), { recursive: true });
+  const start = (command) => checks.push(
+    runAsync({ ...VERIFY, project: inner, stdin: JSON.stringify(hookInput({ ...VERIFY, input: { command }, cwd: inner })) }).then((result) => {
+      assert.equal(result.code, 2, command);
+      assert.match(result.err, /no package\.json/);
+    }));
+  for (const command of ["npm test", "cd sub && npm test", "pnpm lint", "yarn typecheck"]) start(command);
+});
+
+test("pnpm also reads package.yaml and package.json5", () => {
+  for (const name of ["package.yaml", "package.json5"]) {
+    const dir = join(project, `with-${name}`);
+    mkdirSync(join(dir, "tools"), { recursive: true });
+    writeFileSync(join(dir, name), "");
+    writeFileSync(join(dir, "tools/release"), "");
+    blocks(VERIFY, `cd with-${name} && pnpm test tools/release`, /does not look like a test file/);
+    passes(VERIFY, `cd with-${name} && npm test -- tools/release`); // npm runs in the root, which has no such file
+  }
 });

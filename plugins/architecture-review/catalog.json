@@ -6,8 +6,8 @@
   "secrets": [],
   "lastEval": {
     "date": "2026-12-26",
-    "pluginVersion": "1.0.0",
-    "record": "docs/evals/records/2026-12-26-1.0.0-rc2.json"
+    "pluginVersion": "1.0.1",
+    "record": "docs/evals/records/2026-12-26-1.1.0-rc2.json"
   },
   "deprecation": null
 }

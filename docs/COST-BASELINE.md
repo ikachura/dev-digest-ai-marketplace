@@ -124,7 +124,11 @@ From request to verified code, in a separate demo project. It is not part of the
 
 <!-- evals:full:start -->
 
-The full workflow was not measured yet.
+_Written by `npm run evals -- report`. This is one run in the demo project. It is not part of the comparison above. The cost is an estimate by Claude Code, not a bill._
+
+| Date | Plugins | Model, effort | Result | Cost | Latency | API calls | Tool calls |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 | sdd-engineering 1.0.0<br>engineering-paved-path 1.0.0<br>research-tools 1.0.0<br>architecture-review 1.0.0 | claude-sonnet-5-6, medium | all checks passed | $1.723 | 443 s | 56 | 109 |
 
 <!-- evals:full:end -->
 

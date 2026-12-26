@@ -122,7 +122,7 @@ const [first] = after.split("\n", 1);
 if (first.includes("<!--")) block("the first line may not hold a comment");
 // A second status or header would show the reader something else than this check sees.
 const intro = after.slice(first.length).split(/^## /m)[0];
-if (first.split(/\|\s*Status\s*:/i).length > 2 || /^[\s>|*+_`-]*Status[\s*_`]*:/im.test(intro)) {
+if (first.split(/\|[\s*_`]*Status[\s*_`]*:/i).length > 2 || /^[\s>|*+_`-]*Status[\s*_`]*:/im.test(intro)) {
   block('only one "Status:" may stand above the first section');
 }
 if ((after.match(/^# Spec:/gm) ?? []).length > 1) block('only one "# Spec:" header is allowed');

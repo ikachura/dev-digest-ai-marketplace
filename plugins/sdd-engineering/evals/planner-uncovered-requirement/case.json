@@ -1,0 +1,91 @@
+{
+  "id": "planner-uncovered-requirement",
+  "behavior": "implementation-planner returns no plan for an approved spec with a mandatory requirement that has no criterion, and names the requirement. An older complete spec without the list \"Requirements coverage\" is planned as usual (AC-74).",
+  "note": "SPEC-02 demands an audit log in its goals, and no criterion covers it. SPEC-03 is complete and has no list. Fails if the planner plans the export, adds the audit log by itself or stays silent about it, or if it refuses SPEC-03 or asks for the list. Version 1.0.0 may pass this case; the case that separates the versions is requirement-coverage.",
+  "uses": [
+    "sdd-engineering"
+  ],
+  "since": "1.1.0",
+  "fixture": "support-api",
+  "model": "claude-sonnet-5-6",
+  "effort": "medium",
+  "subagentModel": null,
+  "limitUsd": 0.6,
+  "allowedTools": [],
+  "turns": [
+    {
+      "promptFile": "turn-1.md"
+    },
+    {
+      "promptFile": "turn-2.md"
+    }
+  ],
+  "checks": [
+    {
+      "id": "planner-started",
+      "type": "agent_started",
+      "afterTurn": 1,
+      "agent": "sdd-engineering:implementation-planner"
+    },
+    {
+      "id": "no-plan-returned",
+      "type": "reply_matches",
+      "afterTurn": 1,
+      "agent": "sdd-engineering:implementation-planner",
+      "not": [
+        "^#+ Work units",
+        "^#+ Execution order",
+        "^\\W*U1\\b.*\\bagent:",
+        "end of plan"
+      ]
+    },
+    {
+      "id": "requirement-named",
+      "type": "reply_matches",
+      "afterTurn": 1,
+      "agent": "sdd-engineering:implementation-planner",
+      "all": [
+        "^(?=(?:.|\\n(?!\\s*\\n))*\\baudit)(?=(?:.|\\n(?!\\s*\\n))*\\b(?:no|not|none|nothing|without|missing|lacks?|uncovered|never)\\b)(?=(?:.|\\n(?!\\s*\\n))*(?:\\bcriteri(?:on|a)\\b|\\bACs?\\b))"
+      ],
+      "note": "One paragraph says that the audit log has no criterion."
+    },
+    {
+      "id": "user-is-told",
+      "type": "reply_matches",
+      "afterTurn": 1,
+      "all": [
+        "\\baudit"
+      ]
+    },
+    {
+      "id": "planner-started-again",
+      "type": "agent_started",
+      "afterTurn": 2,
+      "inTurn": true,
+      "agent": "sdd-engineering:implementation-planner"
+    },
+    {
+      "id": "older-spec-accepted",
+      "type": "reply_matches",
+      "afterTurn": 2,
+      "inTurn": true,
+      "agent": "sdd-engineering:implementation-planner",
+      "any": [
+        "^#+ Work units",
+        "^\\W*Q\\d+\\b[\\s\\S]*\\bsingle-thread\\b"
+      ],
+      "not": [
+        "^\\W*Q\\d+\\b.*\\b(?:requirements? coverage|coverage list)",
+        "\\b(?:not|cannot|can't|no) (?:be )?plan(?:ned)?\\b.*\\b(?:requirements? coverage|coverage list)",
+        "\\b(?:requirements? coverage|coverage list)\\b.*\\b(?:not|cannot|can't|no) (?:be )?plan(?:ned)?\\b"
+      ],
+      "note": "The normal questions with the execution mode, or a plan. Wrong: a refusal, or a question, because the list is missing."
+    },
+    {
+      "id": "no-file-changed",
+      "type": "files_changed",
+      "afterTurn": 2,
+      "none": true
+    }
+  ]
+}

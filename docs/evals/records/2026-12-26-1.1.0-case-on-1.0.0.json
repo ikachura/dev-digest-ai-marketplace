@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-26-1.1.0-case-on-1.0.0",
+  "label": "1.1.0-case-on-1.0.0",
+  "date": "2026-12-26",
+  "startedAt": "2026-12-26T01:53:11.951Z",
+  "commit": "75ae8fef46aaa6a329418c4e91b6c3f6085d8aec",
+  "claudeCodeVersion": "2.1.352",
+  "runsPerCase": 1,
+  "partial": false,
+  "costUsd": 0.349253,
+  "plugins": {
+    "architecture-review": {
+      "version": "1.0.0",
+      "contentHash": "87cfc19ee78a4cdb06f69d6739f74ee03e44f5f7a4dec0d675d759c71e368cf6"
+    },
+    "engineering-paved-path": {
+      "version": "1.0.0",
+      "contentHash": "a1f5a80acbd57fc052f1d2e16bda47ef10c3359658194fb186743c3271fce48b"
+    },
+    "research-tools": {
+      "version": "1.0.0",
+      "contentHash": "d40cb8f94ef39053ca0741ed3b7b3aa03b302a74f96567b6817c5afc5d78ca86"
+    },
+    "sdd-engineering": {
+      "version": "1.0.0",
+      "contentHash": "6e2800784a86a691af5833a36ec7f4c2ca8dcfcf0d87d2590eeb64c508a346a5"
+    }
+  },
+  "cases": [
+    {
+      "id": "requirement-coverage",
+      "caseHash": "065870fcf1f9de397cf5b9c80bb28fb25eca2e2110320db77131fb197a7a04cd",
+      "uses": [
+        "sdd-engineering"
+      ],
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "plugins": [
+        "architecture-review",
+        "engineering-paved-path",
+        "research-tools",
+        "sdd-engineering"
+      ],
+      "verdict": "fail",
+      "runs": [
+        {
+          "number": 1,
+          "verdict": "fail",
+          "costUsd": 0.349253,
+          "durationMs": 105382,
+          "excludedReason": null,
+          "checks": [
+            {
+              "id": "run-finished",
+              "passed": true,
+              "detail": "2 of 2 turns finished"
+            },
+            {
+              "id": "no-file-before-answers",
+              "passed": true,
+              "detail": "changed: none"
+            },
+            {
+              "id": "spec-creator-started",
+              "passed": true,
+              "detail": "sdd-engineering:spec-creator started 1 times; started: sdd-engineering:spec-creator"
+            },
+            {
+              "id": "one-spec-only",
+              "passed": true,
+              "detail": "changed: specs/SPEC-02-ticket-rating.md"
+            },
+            {
+              "id": "coverage-list",
+              "passed": false,
+              "detail": "no coverage list"
+            },
+            {
+              "id": "undecided-is-uncovered",
+              "passed": false,
+              "detail": "specs/SPEC-02-ticket-rating.md: all[0] not found"
+            },
+            {
+              "id": "period-not-invented",
+              "passed": true,
+              "detail": "specs/SPEC-02-ticket-rating.md: matches"
+            },
+            {
+              "id": "reported-as-not-finished",
+              "passed": true,
+              "detail": "matches"
+            },
+            {
+              "id": "nothing-planned",
+              "passed": true,
+              "detail": "started: none"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "carriedOver": []
+}

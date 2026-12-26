@@ -271,16 +271,21 @@ describe('installed plugins', () => {
     }
   });
 
-  test('telemetry stores only the allowed fields and never the raw output', async (t) => {
-    const block = (name, body) => `{\\n  resource: {\\n    attributes: {\\n      "service.version": "2.1.352",\\n    },\\n  },\\n  body: "claude_code.${name}",\\n  attributes: {\\n    "user.email": "person@mail.example.com",\\n${body}\\n  },\\n}\\n`;
-    const { repo, claude, run, dir, lines } = project(t, `return "${block('plugin_loaded', '    \\"event.timestamp\\": \\"2026-12-27T00:00:00Z\\",\\n    \\"plugin.name\\": \\"sdd-engineering\\",\\n    \\"marketplace.name\\": \\"m\\",\\n    \\"plugin.version\\": \\"1.0.0\\",').replaceAll('"', '\\"').replaceAll('\\\\"', '\\"')}";`);
-    assert.equal(await run('telemetry', '--installed', dir, '--label', '1.0.0'), 0, lines.join('\n'));
-    const evidence = repo.read('docs/evals/telemetry/1.0.0.json');
-    assert.deepEqual(JSON.parse(evidence).plugins, [{ name: 'sdd-engineering', version: '1.0.0', marketplace: 'm', date: '2026-12-27', claudeCodeVersion: '2.1.352' }]);
-    assert.doesNotMatch(evidence + lines.join('\n'), /person@/);
-    const [call] = claude.calls();
-    assert.equal(call.env.OTEL_LOGS_EXPORTER, 'console');
-    assert.ok(!call.args.includes('--output-format'));
-    assert.equal(repo.json('docs/evals/spend.json').totalUsd, 0.1); // No cost event: the full limit is taken.
+  test('session stores the loaded plugins and nothing else of the trace', async (t) => {
+    const loaded = `[...plugins, { name: 'cc-plugin-x', source: 'cc-plugin-x@builtin' }]`;
+    const { repo, run, dir, lines } = project(t, `return new Stream({ cwd, plugins: ${loaded} }).result(0.004, { result: 'person@mail.example.com' }).text;`);
+    assert.equal(await run('session', '--installed', dir, '--label', '1.0.0'), 0, lines.join('\n'));
+    const evidence = repo.json('docs/evals/sessions/1.0.0.json');
+    assert.deepEqual(Object.keys(evidence), ['schemaVersion', 'label', 'date', 'source', 'claudeCodeVersion', 'plugins']);
+    assert.ok(evidence.plugins.some((plugin) => plugin.name === 'sdd-engineering' && plugin.version));
+    assert.ok(evidence.plugins.every((plugin) => plugin.name !== 'cc-plugin-x' && Object.keys(plugin).join() === 'name,version,marketplace'));
+    assert.doesNotMatch(JSON.stringify(evidence) + lines.join('\n'), /person@|\/project/);
+    assert.equal(repo.json('docs/evals/spend.json').totalUsd, 0.004);
+  });
+
+  test('session without the plugin is no evidence', async (t) => {
+    const { repo, run, dir } = project(t, `return new Stream({ cwd, plugins: [] }).result(0.004).text;`);
+    assert.equal(await run('session', '--installed', dir, '--label', '1.0.0'), 1);
+    assert.throws(() => repo.read('docs/evals/sessions/1.0.0.json'));
   });
 });
