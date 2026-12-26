@@ -2,14 +2,32 @@
   "name": "sdd-engineering",
   "version": "1.0.0",
   "description": "Spec-driven development workflow: from a request through spec, plan, code, reviews and plan verification to a retro, in any repository.",
-  "author": { "name": "ikachura" },
+  "author": {
+    "name": "ikachura"
+  },
   "homepage": "https://github.com/ikachura/dev-digest-ai-marketplace/tree/main/plugins/sdd-engineering",
   "repository": "https://github.com/ikachura/dev-digest-ai-marketplace",
   "license": "MIT",
-  "keywords": ["spec-driven-development", "sdd", "specs", "planning", "code-review", "multi-agent"],
+  "keywords": [
+    "spec-driven-development",
+    "sdd",
+    "specs",
+    "planning",
+    "code-review",
+    "multi-agent"
+  ],
   "dependencies": [
-    { "name": "engineering-paved-path", "version": "^1.0.0" },
-    { "name": "research-tools", "version": "^1.0.0" },
-    { "name": "architecture-review", "version": "^1.0.0" }
+    {
+      "name": "engineering-paved-path",
+      "version": "1.0.0"
+    },
+    {
+      "name": "research-tools",
+      "version": "1.0.0"
+    },
+    {
+      "name": "architecture-review",
+      "version": "1.0.0"
+    }
   ]
 }
