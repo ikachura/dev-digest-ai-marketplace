@@ -31,7 +31,10 @@ const textOf = (content) =>
   typeof content === 'string' ? content : (content ?? []).map((part) => (typeof part === 'string' ? part : (part.text ?? ''))).join('\n');
 const plainPath = (path) => String(path ?? '').replace(/^\/private\//, '/');
 
-/** `turns` is [{ text, prompt, stderr }]. */
+/** Turns that ended by a service failure and were sent again: a later turn finished (AC-61). */
+export const replacedTurns = (run) => run.turns.filter((turn, i) => turn.serviceFailure && run.turns.slice(i + 1).some((later) => later.finished));
+
+/** `turns` is [{ text, prompt, stderr, killed }]. A killed process has no final cost, even if it printed a result before. */
 export function parseRun(turns) {
   const run = { events: [], turns: [], sessionId: null, costUsd: null, tokens: {}, apiCalls: 0, toolCalls: 0 };
   const agents = new Map(); // task id → state of its current run
@@ -42,7 +45,7 @@ export function parseRun(turns) {
     return event;
   };
 
-  turns.forEach(({ text, prompt = '', stderr = '' }, index) => {
+  turns.forEach(({ text, prompt = '', stderr = '', killed = false }, index) => {
     const turn = { number: index + 1, init: null, results: [], denials: [], lastError: '' };
     run.turns.push(turn);
 
@@ -158,13 +161,14 @@ export function parseRun(turns) {
     turn.result = turn.results.at(-1) ?? null;
     turn.reply = turn.result?.text ?? '';
     turn.serviceFailure = serviceFailure({ result: turn.result, stderr, lastError: turn.lastError });
-    turn.finished = !!turn.result && !turn.result.isError;
+    turn.finished = !killed && !!turn.result && !turn.result.isError;
+    turn.costUsd = killed ? null : turn.result?.costUsd;
   });
 
   run.apiCalls = apiCalls.size;
   run.toolCalls = tools.size;
   // Every turn needs a cost and the totals may only grow; otherwise the real cost is unknown (null), never guessed.
-  const totals = run.turns.map((turn) => turn.result?.costUsd);
+  const totals = run.turns.map((turn) => turn.costUsd);
   if (totals.length && totals.every((total, i) => Number.isFinite(total) && total >= (totals[i - 1] ?? 0))) run.costUsd = totals.at(-1);
   for (const [model, usage] of Object.entries(run.turns.findLast((turn) => turn.result)?.result.modelUsage ?? {})) {
     run.tokens[model] = {

@@ -3,10 +3,13 @@ import { existsSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { contentHash, readJson } from '../../lib/plugins.mjs';
 import { loadedPlugins } from './cases.mjs';
-import { checkVersion, commandRunner, gradeRun, loadRun, runEnv, runSession, runTurn, setupProblem, start, turnArgs } from './claude.mjs';
+import { checkVersion, runEnv, runSession, runTurn, setupProblem, start, turnArgs } from './claude.mjs';
+import { commandRunner, gradeRun, loadRun } from './grade.mjs';
 import { readGroup, readScenario, saveGroup } from './cost.mjs';
 import { readConfig, settle } from './records.mjs';
-import { UsageError, cleanCommit, exists, publishJson, readTree, round, today, writeJson } from './util.mjs';
+import { replacedTurns } from './stream.mjs';
+import { readTree } from './tree.mjs';
+import { UsageError, cleanCommit, exists, publishJson, round, today, writeJson } from './util.mjs';
 
 function projectFolder(path) {
   if (!path) throw new UsageError('--installed <project> is required');
@@ -133,10 +136,11 @@ function finishFull(root, { state, stateFile, item, plugins, claudeCodeVersion, 
   if (entry.costUsd === null) settle(ledger, state.spendId, run, log);
   else result.costUsd ??= entry.costUsd;
   if (result.costUsd === null) return 1;
+  const leftOut = replacedTurns(run).length;
   saveGroup(root, {
     schemaVersion: 1, group: 'full', date: state.date, startedAt: state.startedAt, commit: state.commit, claudeCodeVersion,
     model: item.model, effort: item.effort, limitUsd: state.limitUsd, plugins: installedFacts(run, Object.keys(plugins)),
-    turns: turnCount, extraTurns: turnCount - sent, apiCalls: run.apiCalls, toolCalls: run.toolCalls, tokens: run.tokens, ...result,
+    turns: turnCount, leftOutTurns: leftOut, extraTurns: turnCount - sent - leftOut, apiCalls: run.apiCalls, toolCalls: run.toolCalls, tokens: run.tokens, ...result,
   });
   ledger.publish();
   rmSync(stateFile);

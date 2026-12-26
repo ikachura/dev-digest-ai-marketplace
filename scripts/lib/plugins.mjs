@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 export const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const MANIFEST = '.claude-plugin/plugin.json';
 
-const SKIPPED = new Set(['.git', 'node_modules', '.DS_Store', '.eval-runs']);
+// `.in_use` and `.orphaned_at` are notes that Claude Code keeps inside an installed plugin.
+const SKIPPED = new Set(['.git', 'node_modules', '.DS_Store', '.eval-runs', '.in_use', '.orphaned_at']);
 const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const sha256 = (data) => createHash('sha256').update(data).digest('hex');
 

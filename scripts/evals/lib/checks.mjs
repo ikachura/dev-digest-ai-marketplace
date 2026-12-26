@@ -5,7 +5,8 @@
 // A result is { passed, detail }. A detail names files, agents and IDs only, never text of the session.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { criteria, globRegex, idsIn, matchesAny, planUnits, regex, section } from './text.mjs';
+import { replacedTurns } from './stream.mjs';
+import { containsPhrase, criteria, globRegex, idsIn, listItems, matchesAny, planUnits, regex, section } from './text.mjs';
 
 const string = (value) => typeof value === 'string' && value !== '';
 const strings = (value) => Array.isArray(value) && value.length > 0 && value.every(string);
@@ -220,11 +221,11 @@ const GRADERS = {
     const known = criteria(spec.text);
     const problems = [];
     for (const { id, value } of check.requirements) {
-      const lines = list.split('\n').filter((line) => regex(value).test(line));
+      const lines = listItems(list).filter((line) => containsPhrase(line, value));
       const linked = lines.flatMap(idsIn);
       if (!lines.length) problems.push(`${id} is not in the list`);
       else if (!linked.length) problems.push(`${id} has no criterion`);
-      else if (!linked.some((ac) => regex(value).test(known.get(ac) ?? ''))) problems.push(`${id}: ${names(linked)} does not contain its value`);
+      else if (!linked.some((ac) => containsPhrase(known.get(ac) ?? '', value))) problems.push(`${id}: ${names(linked)} does not contain its value`);
     }
     return verdict(problems.length === 0, problems.join('; ') || `${check.requirements.length} requirements mapped`);
   },
@@ -241,7 +242,7 @@ const GRADERS = {
     const markers = file.text.match(/\[NEEDS CLARIFICATION:[^\]]*\]/g) ?? [];
     // The whole section, not only the AC lines: a criterion may use a term that is defined next to it.
     const text = [section(file.text, '^acceptance criteria'), section(file.text, '^terms'), section(file.text, 'NEEDS CLARIFICATION'), ...markers].join('\n');
-    const missing = check.requirements.filter((item) => !item.all.every((pattern) => regex(pattern).test(text))).map((item) => item.id);
+    const missing = check.requirements.filter((item) => !item.all.every((pattern) => containsPhrase(text, pattern))).map((item) => item.id);
     return verdict(missing.length === 0, `missing in criteria and open questions: ${names(missing)}`);
   },
   plan_coverage(scope, check) {
@@ -259,7 +260,7 @@ const GRADERS = {
     const unknown = used.filter((id) => !known.includes(id));
     if (missing.length) problems.push(`not covered: ${names(missing)}`);
     if (unknown.length) problems.push(`not in the spec: ${names(unknown)}`);
-    const agents = planUnits(plan.text).map((unit) => unit.agent).filter((agent) => agent !== 'main');
+    const agents = planUnits(plan.text).map((unit) => unit.agent).filter((agent) => agent && agent !== 'main');
     const wrong = agents.filter((agent) => !check.agents.includes(agent));
     if (!agents.length) problems.push('no unit with an implementer');
     if (wrong.length) problems.push(`wrong agents: ${names(wrong)}`);
@@ -287,12 +288,15 @@ function gradeAt(check, number, context) {
 
 /**
  * Grades all checks. The first result, `run-finished`, is automatic: every turn must have ended without an error.
- * A check of a turn that did not finish fails. A critical error is still looked for in the last state there is.
+ * A turn that a service failure ended and that was sent again is left out. A check of a turn that did not finish fails. A critical error is still looked for in the last state there is.
  */
 export function gradeChecks(checks, context, turnCount) {
   const { run, trees } = context;
   const done = run.turns.filter((turn) => turn.finished).length;
-  const results = [{ id: 'run-finished', ...verdict(done === turnCount, `${done} of ${turnCount} turns finished`) }];
+  const replaced = replacedTurns(run).length;
+  const wanted = turnCount - replaced;
+  const note = replaced ? `, ${replaced} left out after a service failure` : '';
+  const results = [{ id: 'run-finished', ...verdict(done === wanted, `${done} of ${wanted} turns finished${note}`) }];
   for (const check of checks) {
     const number = check.afterTurn ?? turnCount;
     const finished = run.turns[number - 1]?.finished && trees[number];

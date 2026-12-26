@@ -7,6 +7,8 @@ import { dirname, join } from 'node:path';
 import { describe, test } from 'node:test';
 import { checkRelease } from '../../scripts/check-release.mjs';
 import { main } from '../../scripts/evals/run.mjs';
+import { gradeRun } from '../../scripts/evals/lib/grade.mjs';
+import { contentHash } from '../../scripts/lib/plugins.mjs';
 import { Ledger } from '../../scripts/evals/lib/ledger.mjs';
 import { today } from '../../scripts/evals/lib/util.mjs';
 import { evalRepo, fakeClaude, option } from './helper.mjs';
@@ -162,6 +164,32 @@ describe('suite', () => {
   });
 });
 
+test('E4: a stored run that timed out is a failed run of unknown cost', async (t) => {
+  const { repo, run } = setup(t);
+  assert.equal(await run('case', 'sdd-case', '--label', 'one'), 0);
+  const at = `.eval-runs/${today()}-one/sdd-case-1`;
+  const item = { ...repo.json('plugins/sdd-engineering/evals/sdd-case/case.json'), dir: repo.root };
+  for (const [change, expected] of [[{}, ['pass', 0.25]], [{ timedOut: true }, ['fail', null]], [{ exitCode: null }, ['fail', null]]]) {
+    const meta = repo.json(`${at}/meta.json`);
+    repo.writeJson(`${at}/meta.json`, { ...meta, turns: [{ ...meta.turns[0], ...change }] });
+    const { verdict, costUsd } = gradeRun(join(repo.root, at), item).result;
+    assert.deepEqual([verdict, costUsd], expected);
+    repo.writeJson(`${at}/meta.json`, meta);
+  }
+});
+
+test('E3: files that Claude Code keeps in an installed plugin are not content', (t) => {
+  const { repo } = setup(t);
+  const dir = join(repo.root, '.eval-runs/installed');
+  repo.write('.eval-runs/installed/README.md', 'x');
+  const hash = contentHash(dir);
+  repo.write('.eval-runs/installed/.in_use/43313', '1');
+  repo.write('.eval-runs/installed/.orphaned_at', '1');
+  assert.equal(contentHash(dir), hash);
+  repo.write('.eval-runs/installed/more.md', 'x');
+  assert.notEqual(contentHash(dir), hash);
+});
+
 describe('regrade', () => {
   test('uses the stored run after a change of the grading code, and refuses a changed case', async (t) => {
     const { repo, claude, run } = setup(t);
@@ -216,6 +244,8 @@ describe('U6.5: check-release', () => {
       (repo) => repo.append('plugins/sdd-engineering/evals/sdd-case/turn-1.md', 'more\n'),
       (repo) => repo.write('scripts/evals/fixtures/tiny/more.md', 'x'),
       (repo) => repo.append('scripts/evals/lib/checks.mjs', '\n// changed\n'),
+      (repo) => repo.append('scripts/evals/lib/grade.mjs', '\n// changed\n'),
+      (repo) => repo.append('scripts/evals/lib/tree.mjs', '\n// changed\n'),
     ]) {
       const { repo } = await passed(t);
       change(repo);

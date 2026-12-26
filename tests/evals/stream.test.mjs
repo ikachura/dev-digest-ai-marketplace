@@ -39,6 +39,11 @@ describe('stream', () => {
     assert.equal(parseRun([first, { text: new Stream().result(0.1).text }]).costUsd, null); // The total may only grow.
   });
 
+  test('E4: a killed process is not finished and its cost is unknown, also after an early result', () => {
+    const run = parseRun([{ text: new Stream().result(0.1).text, killed: true }]);
+    assert.deepEqual([run.turns[0].finished, run.costUsd], [false, null]);
+  });
+
   test('only network, service and limit failures are replaced', () => {
     const failed = (more) => serviceFailure({ result: { isError: true, subtype: 'error_during_execution', text: '', errors: '', ...more } });
     assert.match(failed({ apiErrorStatus: 429 }), /limit/);

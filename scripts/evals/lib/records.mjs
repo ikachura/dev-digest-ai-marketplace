@@ -3,7 +3,8 @@ import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { compareVersions, contentHash, readJson, readManifest } from '../../lib/plugins.mjs';
 import { caseHash, inputHash, isDue, loadCases, loadedPlugins, pluginFacts } from './cases.mjs';
-import { checkVersion, copyPlugins, gradeRun, isStopping, makeWorkspace, runSession } from './claude.mjs';
+import { checkVersion, copyPlugins, isStopping, makeWorkspace, runSession } from './claude.mjs';
+import { gradeRun, verdictOf } from './grade.mjs';
 import { BudgetError, UsageError, cleanCommit, exists, publishJson, sum, today, writeJson } from './util.mjs';
 
 export const RECORDS = 'docs/evals/records';
@@ -40,13 +41,6 @@ export function resultProblem(newest, hash, facts) {
   }
   return null;
 }
-
-const verdictOf = (runs, wanted) => {
-  const counted = runs.filter((run) => run.verdict !== 'excluded');
-  if (!runs.length) return 'not-run';
-  if (counted.some((run) => run.verdict !== 'pass')) return 'fail';
-  return counted.length < wanted ? 'unfinished' : 'pass';
-};
 
 export function recordId(root, label, now = new Date()) {
   if (!/^[a-z0-9][a-z0-9.-]*$/.test(label ?? '')) throw new UsageError('--label is required: a-z, 0-9, dots and hyphens');

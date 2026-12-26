@@ -58,8 +58,34 @@ export function criteria(spec) {
   return found;
 }
 
-/** Units of a plan as [{ id, agent }]; `main, as x` counts as x. */
-export const planUnits = (plan) =>
-  [...plan.matchAll(/^\W*(U\d+)\b.*?\bagent:\s*`?(?:main, as\s+)?([\w:-]+)/gm)].map(([, id, agent]) => ({ id, agent }));
+/** Like regex(pattern).test(text), but a line break inside a phrase does not matter: documents wrap their lines. */
+export const containsPhrase = (text, pattern) => regex(pattern).test(text) || regex(pattern).test(text.replace(/\s+/g, ' '));
+
+/** Items of a list or rows of a table, each with its wrapped lines. */
+export function listItems(text) {
+  const items = [];
+  for (const line of text.split('\n')) {
+    if (!line.trim() || !items.length || /^\s*(?:[-*+|#]|\d+[.)])\s?/.test(line) || !/^\s/.test(line)) items.push(line);
+    else items.push(`${items.pop()}\n${line}`);
+  }
+  return items;
+}
+
+/**
+ * Units of a plan as [{ id, agent }]; `main, as x` counts as x, and a unit that names nobody has agent null. The agent
+ * stands in the head of the unit or on a later line of its own, with or without bold marks.
+ */
+export function planUnits(plan) {
+  const units = [];
+  for (const line of plan.split('\n')) {
+    const id = line.match(/^\W*(U\d+)\b\W*(?:—|–|-|:|\.)\W*\w/)?.[1] ?? (/\bagent\W*:/.test(line) ? line.match(/^\W*(U\d+)\b/)?.[1] : null);
+    if (id && !line.trim().startsWith('|')) units.push({ id, agent: null });
+    else if (/^#/.test(line)) units.push({ id: null, agent: null }); // The next section does not belong to the unit.
+    const unit = units.at(-1);
+    if (!unit?.id || unit.agent) continue;
+    unit.agent = line.match(id ? /\bagent\W*:\W*(?:main, as\W+)?([\w:-]+)/ : /^\W*agent\W*:\W*(?:main, as\W+)?([\w:-]+)/)?.[1] ?? null;
+  }
+  return units.filter((unit) => unit.id);
+}
 
 export const idsIn = (text) => [...new Set(text.match(/\bAC-\d+\b/g) ?? [])];

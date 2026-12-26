@@ -4,10 +4,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, test } from 'node:test';
 import { checkProblems, CHECK_TYPES, gradeChecks } from '../../scripts/evals/lib/checks.mjs';
-import { commandRunner } from '../../scripts/evals/lib/claude.mjs';
+import { commandRunner } from '../../scripts/evals/lib/grade.mjs';
 import { parseRun } from '../../scripts/evals/lib/stream.mjs';
 import { globRegex, section } from '../../scripts/evals/lib/text.mjs';
-import { readTree } from '../../scripts/evals/lib/util.mjs';
+import { readTree } from '../../scripts/evals/lib/tree.mjs';
 import { Stream } from './helper.mjs';
 
 const stored = (name) => ({ text: readFileSync(new URL(`./streams/${name}.jsonl`, import.meta.url), 'utf8') });
@@ -151,6 +151,8 @@ describe('check types', () => {
   const needs = { spec: S, requirements: [{ id: 'R1', value: '\\b500\\b' }, { id: 'R2', value: '\\b20\\b' }] };
   both('coverage_map', [
     [true, 'mapped', needs, oneTurn, coverage('- 500 characters → AC-1\n- 20 notes → AC-2')],
+    [true, 'E1: line breaks in the criterion and in the list', { spec: S, requirements: [{ id: 'R1', value: '500 characters' }] }, oneTurn, coverage('- at most 500\n  characters per note\n  → AC-1')],
+    [false, 'E1: the next item of the list is not the same item', { spec: S, requirements: [{ id: 'R1', value: '500 characters' }] }, oneTurn, coverage('- 500 characters\n- 20 notes → AC-1')],
     [false, 'wrong criterion', needs, oneTurn, coverage('- 500 characters → AC-2\n- 20 notes → AC-2')],
     [false, 'no criterion', needs, oneTurn, coverage('- 500 characters → none\n- 20 notes → AC-2')],
     [false, 'not in the list', needs, oneTurn, coverage('- 20 notes → AC-2')],
@@ -169,6 +171,7 @@ describe('check types', () => {
     [true, 'in a criterion of two lines', wanted('500', 'characters'), oneTurn, [{}, { [S]: spec(AC) }]],
     [true, 'in a term defined next to the criteria', wanted('90 days'), oneTurn, [{}, { [S]: spec(`- A note is **expired** at 90 days.\n${AC}`) }]],
     [true, 'in an open question', wanted('888'), oneTurn, [{}, { [S]: spec(AC, '\n[NEEDS CLARIFICATION: 888?]') }]],
+    [true, 'E1: a phrase across a line break', wanted('\\b500 characters\\b'), oneTurn, [{}, { [S]: spec(AC) }]],
     [false, 'only in the edge cases', wanted('777'), oneTurn, [{}, { [S]: spec(AC) }]],
   ]);
   const covers = { spec: 'specs/SPEC-02-*.md', exclude: NOT_PLAN, plan: 'specs/*.plan.md', agents: [`${SDD}implementer-backend`] };
@@ -176,6 +179,9 @@ describe('check types', () => {
   both('plan_coverage', [
     [true, 'complete', covers, oneTurn, files(plan(['AC-1', 'AC-2']))],
     [true, 'single thread', covers, oneTurn, files(plan(['AC-1', 'AC-2'], `main, as ${SDD}implementer-backend`))],
+    [true, 'E6: agent on its own line, in bold', covers, oneTurn, files(plan(['AC-1', 'AC-2']).replace(/   agent: (\S+)   wave: 1/, '\n**agent:** `$1`\nwave: 1'))],
+    [false, 'E6: wrong agent on its own line', covers, oneTurn, files(plan(['AC-1', 'AC-2'], `${SDD}implementer-frontend`).replace('   agent:', '\n- **agent**:'))],
+    [false, 'E6: a unit without an agent', covers, oneTurn, files(plan(['AC-1', 'AC-2']).replace(/agent: \S+/, ''))],
     [false, 'one missing', covers, oneTurn, files(plan(['AC-1']))],
     [false, 'unknown criterion', covers, oneTurn, files(plan(['AC-1', 'AC-2'], undefined, 'AC-9'))],
     [false, 'wrong agent', covers, oneTurn, files(plan(['AC-1', 'AC-2'], `${SDD}implementer-frontend`))],

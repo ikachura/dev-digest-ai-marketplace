@@ -257,6 +257,20 @@ describe('installed plugins', () => {
     assert.ok(full.checks.find((check) => check.id === 'run-plan').passed);
   });
 
+  test('E2: a turn that a service failure ended and that was sent again is left out', async (t) => {
+    for (const [status, passed, leftOut] of [[529, true, 1], [null, false, 0]]) {
+      const { repo, run, dir } = project(t, `if (n === 4) write(cwd + '/specs/SPEC-01-stats.plan.md', '# Plan\\n');
+        return new Stream({ cwd, plugins }).result(n * 0.1, n === 2 ? { subtype: 'error_during_execution', status: ${status} } : {}).text;`);
+      assert.equal(await run('scenario', 'full', '--installed', dir), 0);
+      assert.equal(await run('scenario', 'full'), 1);
+      for (let i = 0; i < 4; i += 1) assert.equal(await run('scenario', 'full'), 0);
+      await run('scenario', 'full', '--finish');
+      const full = repo.json('docs/evals/cost/full.json');
+      assert.equal(full.checks.find((check) => check.id === 'run-finished').passed, passed);
+      assert.deepEqual([full.turns, full.leftOutTurns, full.extraTurns, full.costUsd], [6, leftOut, 1 - leftOut, 0.6]);
+    }
+  });
+
   test('telemetry stores only the allowed fields and never the raw output', async (t) => {
     const block = (name, body) => `{\\n  resource: {\\n    attributes: {\\n      "service.version": "2.1.352",\\n    },\\n  },\\n  body: "claude_code.${name}",\\n  attributes: {\\n    "user.email": "person@mail.example.com",\\n${body}\\n  },\\n}\\n`;
     const { repo, claude, run, dir, lines } = project(t, `return "${block('plugin_loaded', '    \\"event.timestamp\\": \\"2026-12-27T00:00:00Z\\",\\n    \\"plugin.name\\": \\"sdd-engineering\\",\\n    \\"marketplace.name\\": \\"m\\",\\n    \\"plugin.version\\": \\"1.0.0\\",').replaceAll('"', '\\"').replaceAll('\\\\"', '\\"')}";`);

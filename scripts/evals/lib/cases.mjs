@@ -118,7 +118,7 @@ export function loadCases(root) {
 export const isDue = (item, root) => compareVersions(readManifest(join(root, 'plugins', item.owner)).version, item.since) >= 0;
 
 const hashFolder = (dir) => listFiles(dir).map((path) => `${path}\0${sha256(readBytes(join(dir, path)))}\n`).join('');
-const GRADING = ['checks.mjs', 'stream.mjs', 'text.mjs'];
+const GRADING = ['checks.mjs', 'grade.mjs', 'stream.mjs', 'text.mjs', 'tree.mjs'];
 
 /** Hash of the code that turns a stored run into a verdict. */
 export const gradingHash = (root) => sha256(GRADING.map((name) => `${name}\0${sha256(readFileSync(join(root, EVALS, 'lib', name)))}\n`).join(''));

@@ -75,7 +75,7 @@ File edits are allowed in every run. Pushes and `gh` are denied, and a rule that
 
 Every check has `id` and `type`. Optional keys: `afterTurn` (default: the last turn), `inTurn: true` (looks only at this turn, not at everything up to it), `note`, and `critical` (name of a critical error, used by the cost scenario). An unknown key is an error.
 
-Patterns are JavaScript regular expressions. They ignore case, and `^` and `$` match at line ends. Agents, skills and files are globs: `*` stays inside one path part, `**` does not, `{a,b}` gives alternatives. The main session has the agent name `main`.
+Patterns are JavaScript regular expressions. They ignore case, and `^` and `$` match at line ends. In `requirements_found` and `coverage_map` a line break counts as a space, so write phrases and no `.*` there. Agents, skills and files are globs: `*` stays inside one path part, `**` does not, `{a,b}` gives alternatives. The main session has the agent name `main`.
 
 | Type | Keys | Passes when |
 |---|---|---|
@@ -98,11 +98,13 @@ A step of `order` is `{ "started": agent }`, `{ "finished": agent }` or `{ "edit
 - A `started` step fails if that agent had started before its turn, unless an earlier step names it.
 - A `finished` step after an `edited` step needs a run that started after the edit.
 
-One more check, `run-finished`, is automatic: every turn must end without an error.
+One more check, `run-finished`, is automatic: every turn must end without an error. In the full workflow, a turn that a service failure ended and that was sent again is left out, and `leftOutTurns` says how many there were.
 
 ## When a result counts
 
 A result counts for a release when it is the newest one of its case, it passed, and nothing it depends on has changed: the content of the plugin and its dependencies, the case, its fixture, and the grading code. `catalog.json` and `evals/` are not plugin content.
+
+A failed case may run again on the same content, and then the newest result decides. Such a rerun is named in the release notes.
 
 Only a network, service or usage-limit failure makes a run not count. A run that reaches its own limit has failed.
 

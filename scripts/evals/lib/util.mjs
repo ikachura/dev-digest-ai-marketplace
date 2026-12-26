@@ -1,8 +1,8 @@
 // Files, hashes, Git and the cleaning of everything that is published.
 import { createHash } from 'node:crypto';
-import { cpSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, renameSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { dirname, join, relative } from 'node:path';
+import { dirname } from 'node:path';
 import { git } from '../../lib/plugins.mjs';
 
 /** Wrong usage or a wrong setup: exit code 2. */
@@ -44,32 +44,6 @@ export function clean(text) {
 
 /** Writes a file that is committed. */
 export const publishJson = (file, value) => writeText(file, `${clean(JSON.stringify(value, null, 2))}\n`);
-
-const SKIPPED = new Set(['.git', 'node_modules', '.DS_Store']);
-
-/** The state of a project folder: { dir, files: Map(relative path → hash) }, without .git and node_modules. */
-export function readTree(dir) {
-  const files = new Map();
-  const visit = (folder) => {
-    for (const entry of readdirSync(folder, { withFileTypes: true })) {
-      if (SKIPPED.has(entry.name)) continue;
-      const path = join(folder, entry.name);
-      if (entry.isDirectory()) visit(path);
-      else if (entry.isFile()) files.set(relative(dir, path), sha256(readFileSync(path)));
-      else if (entry.isSymbolicLink()) files.set(relative(dir, path), `link ${readlinkSync(path)}`);
-    }
-  };
-  visit(dir);
-  return { dir, files };
-}
-
-/** Copies a project folder with the same rule. */
-export const copyTree = (from, to) =>
-  cpSync(from, to, {
-    recursive: true,
-    verbatimSymlinks: true,
-    filter: (path) => !SKIPPED.has(path.split('/').at(-1)) || path === from,
-  });
 
 export const exists = (path) => lstatSync(path, { throwIfNoEntry: false }) !== undefined;
 

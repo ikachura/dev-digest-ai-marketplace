@@ -4,10 +4,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { git, readJson } from '../../lib/plugins.mjs';
 import { EVALS, experimentHashes, loadedPlugins, pluginFacts, readCase } from './cases.mjs';
-import { checkVersion, copyPlugins, gradeRun, isStopping, loadRun, makeWorkspace, runEnv, runSession, start } from './claude.mjs';
+import { checkVersion, copyPlugins, isStopping, makeWorkspace, runEnv, runSession, start } from './claude.mjs';
+import { gradeRun, loadRun } from './grade.mjs';
 import { readConfig, settle } from './records.mjs';
 import { serviceFailure } from './stream.mjs';
-import { BudgetError, UsageError, cleanCommit, publishJson, readTree, round, sum, writeJson, writeText } from './util.mjs';
+import { readTree } from './tree.mjs';
+import { BudgetError, UsageError, cleanCommit, publishJson, round, sum, writeJson, writeText } from './util.mjs';
 
 export const GROUPS = ['pilot', 'baseline', 'optimized'];
 const RESULTS = [/^docs\/evals\//, /^docs\/COST-BASELINE\.md$/];
