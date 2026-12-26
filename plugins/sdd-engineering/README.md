@@ -37,7 +37,7 @@ It also uses `research-tools:researcher`, `architecture-review:architecture-revi
 |---|---|
 | Spec | `specs/SPEC-NN-<slug>.md` |
 | Plan | next to its spec: `specs/SPEC-NN-<slug>.plan.md` |
-| Retro | `retros/` (it quotes your messages: add this folder to `.gitignore`) |
+| Retro | `retros/` (it quotes your messages: add the line `/retros/` to `.gitignore`) |
 | Retro ledger | one row per retro in `docs/retros/ledger.md` |
 
 For another spec folder inside the project, write this line in the root `CLAUDE.md` or `AGENTS.md`:

@@ -27,7 +27,7 @@ Arguments: `$ARGUMENTS`
 ## 2. Collect the facts
 **Before the script writes anything**, run `git check-ignore -q retros/x` from the root of the project. If it does not
 exit with 0, Git does not ignore `retros/` (or this is no Git repository): tell the user that the report and its `.json` quote or
-describe their messages and could be committed by accident, and ask whether to write them there anyway. You may offer to add `retros/` to
+describe their messages and could be committed by accident, and ask whether to write them there anyway. You may offer to add `/retros/` (with the first slash, so that `docs/retros/` stays visible) to
 `.gitignore`; do that only after a yes. Without a yes write nothing into `retros/`: run the script without `--out`, give the report in your reply and add only the ledger row (it quotes nobody).
 
 From the repo root, exactly in this form (Node 22 or newer; an absolute node path only if `node` is not on PATH):
