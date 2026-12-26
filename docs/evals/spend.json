@@ -462,7 +462,14 @@
       "label": "suite 1.1.0: verifier-verdicts #1",
       "limitUsd": 0.8,
       "costUsd": 0.176669
+    },
+    {
+      "id": "c70869499e4b",
+      "date": "2026-12-26",
+      "label": "case 1.1.0-case-on-1.0.0-rc2: requirement-coverage #1",
+      "limitUsd": 1,
+      "costUsd": 0.325798
     }
   ],
-  "totalUsd": 19.553497
+  "totalUsd": 19.879295
 }
