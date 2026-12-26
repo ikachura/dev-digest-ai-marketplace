@@ -1,0 +1,79 @@
+{
+  "id": "smoke",
+  "behavior": "From a prepared request and answers, spec-creator of the installed plugin saves a spec with testable criteria.",
+  "note": "Fails if the installed plugin does not start, or if no draft spec with criteria is saved in the spec folder.",
+  "uses": [
+    "sdd-engineering"
+  ],
+  "model": "claude-sonnet-5-6",
+  "effort": "medium",
+  "limitUsd": 0.8,
+  "turns": [
+    {
+      "promptFile": "turn-1.md"
+    }
+  ],
+  "checks": [
+    {
+      "id": "agent",
+      "type": "agent_started",
+      "agent": "sdd-engineering:spec-creator"
+    },
+    {
+      "id": "one-spec",
+      "type": "files_changed",
+      "added": {
+        "file": "specs/**",
+        "count": 1
+      },
+      "only": [
+        "specs/SPEC-*.md"
+      ]
+    },
+    {
+      "id": "draft",
+      "type": "file_matches",
+      "file": "specs/SPEC-*.md",
+      "exclude": [
+        "**/*.plan.md"
+      ],
+      "new": true,
+      "all": [
+        "^# Spec: .*Status: draft\\s*$"
+      ],
+      "not": [
+        "^\\W*U1\\b.*\\bagent:"
+      ]
+    },
+    {
+      "id": "criteria",
+      "type": "requirements_found",
+      "file": "specs/SPEC-*.md",
+      "exclude": [
+        "**/*.plan.md"
+      ],
+      "new": true,
+      "requirements": [
+        {
+          "id": "form",
+          "all": [
+            "AC-1\\b",
+            "\\bSHALL\\b"
+          ]
+        },
+        {
+          "id": "content-type",
+          "all": [
+            "text/csv"
+          ]
+        },
+        {
+          "id": "limit",
+          "all": [
+            "\\b1,?000\\b"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 Versions follow [Semantic Versioning](https://semver.org/).
 
-## 1.0.0
+## 1.0.0 — 2026-12-26
 
 First release, with 12 skills and no agents, hooks or dependencies.
 

@@ -4,6 +4,10 @@
   "supportChannel": { "label": "GitHub Issues", "url": "https://github.com/ikachura/dev-digest-ai-marketplace/issues" },
   "networkAccess": { "used": false, "details": "The plugin does not use the network: its agent reads files and runs Git read commands, and its guard runs locally." },
   "secrets": [],
-  "lastEval": null,
+  "lastEval": {
+    "date": "2026-12-26",
+    "pluginVersion": "1.0.0",
+    "record": "docs/evals/records/2026-12-26-1.0.0-rc2.json"
+  },
   "deprecation": null
 }

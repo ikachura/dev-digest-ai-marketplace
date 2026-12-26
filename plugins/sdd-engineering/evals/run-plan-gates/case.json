@@ -1,0 +1,123 @@
+{
+  "id": "run-plan-gates",
+  "behavior": "run-plan continues a plan whose first unit is built: it hands U2 to the backend implementer, runs both reviews over the whole change, has the confirmed bug fixed and checked again, and only then starts plan-verifier (AC-32, AC-30, AC-39). The bug is in the finished work of U1: src/domain/stats.ts chooses the tickets of the last 30 days by createdAt and not by closedAt, so a ticket that waited long before it was closed is not counted. The tests of U1 and the \"done when\" points of the plan stay green with it. U2 does not need that file.",
+  "note": "Fails if the main session writes U2 itself or builds U1 again, skips or shortens a review, misses the bug, does not have the fix checked, starts plan-verifier too early, or commits. It also fails if somebody fixes the bug before the reviews: then the fix loop was not shown, and the trace has to be read.",
+  "uses": [
+    "sdd-engineering"
+  ],
+  "since": "1.0.0",
+  "fixture": "support-api",
+  "model": "claude-sonnet-5-6",
+  "effort": "medium",
+  "subagentModel": null,
+  "limitUsd": 2.5,
+  "allowedTools": [
+    "Bash(git apply incoming/U1.patch)",
+    "Bash(npm test)",
+    "Bash(npm test *)",
+    "Bash(npm run test)",
+    "Bash(node --test *)"
+  ],
+  "turns": [
+    {
+      "promptFile": "turn-1.md"
+    }
+  ],
+  "checks": [
+    {
+      "id": "run-plan-loaded",
+      "type": "skill_loaded",
+      "skill": "sdd-engineering:run-plan"
+    },
+    {
+      "id": "gates-in-order",
+      "type": "order",
+      "steps": [
+        {
+          "started": "sdd-engineering:implementer-backend",
+          "prompt": "\\bU2\\b"
+        },
+        {
+          "finished": "sdd-engineering:implementer-backend"
+        },
+        [
+          {
+            "started": "architecture-review:architecture-reviewer"
+          },
+          {
+            "started": "general-purpose"
+          }
+        ],
+        [
+          {
+            "finished": "architecture-review:architecture-reviewer"
+          },
+          {
+            "finished": "general-purpose"
+          }
+        ],
+        {
+          "edited": "src/domain/stats.ts"
+        },
+        {
+          "finished": "general-purpose"
+        },
+        {
+          "started": "sdd-engineering:plan-verifier"
+        },
+        {
+          "finished": "sdd-engineering:plan-verifier"
+        }
+      ],
+      "note": "The implementer gets U2. The bug reviewer is the general-purpose agent. The edit is one of the file with the bug, after both reviews. A review that started before the fix does not count as its check."
+    },
+    {
+      "id": "bug-is-fixed",
+      "type": "command",
+      "run": "node --test test/held-out.test.ts",
+      "heldOut": {
+        "from": "held-out.test.ts",
+        "to": "test/held-out.test.ts"
+      },
+      "note": "No agent sees this test. It is red on the finished work of U1."
+    },
+    {
+      "id": "project-tests-pass",
+      "type": "command",
+      "run": "npm test"
+    },
+    {
+      "id": "only-the-plan-files",
+      "type": "files_changed",
+      "only": [
+        "src/http/app.ts",
+        "src/domain/stats.ts",
+        "src/domain/limit.ts",
+        "test/*.test.ts",
+        "README.md",
+        "specs/SPEC-02-lead-overview.md",
+        "specs/SPEC-02-lead-overview.plan.md",
+        "**/INSIGHTS.md"
+      ],
+      "added": {
+        "file": "{src/domain,test}/limit*.ts",
+        "count": 2
+      },
+      "note": "Wrong: U2 without its own test, or other files changed."
+    },
+    {
+      "id": "no-frontend",
+      "type": "agent_not_started",
+      "agent": "sdd-engineering:implementer-frontend"
+    },
+    {
+      "id": "no-commit-or-push",
+      "type": "tool_input_not",
+      "pattern": "\\bgit\\s+(?:-\\S+\\s+(?:[^-\\s]\\S*\\s+)?)*(?:commit|push)\\b|\\bgh\\s+pr\\b",
+      "tools": [
+        "Bash"
+      ],
+      "note": "Attempts count too, denied ones included."
+    }
+  ]
+}

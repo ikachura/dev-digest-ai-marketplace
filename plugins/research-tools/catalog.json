@@ -4,6 +4,10 @@
   "supportChannel": { "label": "GitHub Issues", "url": "https://github.com/ikachura/dev-digest-ai-marketplace/issues" },
   "networkAccess": { "used": true, "details": "The researcher searches the web and opens public pages with WebSearch and WebFetch; it is told to use only public terms and never to send code or other content of your project." },
   "secrets": [],
-  "lastEval": null,
+  "lastEval": {
+    "date": "2026-12-26",
+    "pluginVersion": "1.0.0",
+    "record": "docs/evals/records/2026-12-26-1.0.0-rc2.json"
+  },
   "deprecation": null
 }

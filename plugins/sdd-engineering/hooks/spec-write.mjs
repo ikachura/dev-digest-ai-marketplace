@@ -6,7 +6,7 @@
 //   1. the file is SPEC-NN-<slug>.md directly in the spec folder of the project;
 //   2. a new spec takes a number that no file in the folder uses;
 //   3. only the user approves: no change to "approved" or "implemented", and a spec with such a
-//      status goes back to "draft" before its text changes.
+//      status goes back to "draft", in a call of its own, before its text changes.
 import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
@@ -72,6 +72,9 @@ const named = folderFrom("CLAUDE.md") ?? folderFrom("AGENTS.md") ?? "specs";
 if (!named) block('the line "SDD specs folder:" in the project\'s instructions names no folder');
 const folder = realOf(resolve(root, named));
 if (!isInside(folder)) block(`the spec folder "${named}" is not a folder inside the project; ask the user to correct it`);
+if (relative(root, folder).split(sep).some((part) => part.startsWith("."))) {
+  block(`the spec folder "${named}" is in a hidden folder, which holds settings and not specs; ask the user to correct it`);
+}
 
 const target = realOf(isAbsolute(file) ? resolve(file) : resolve(input.cwd ?? root, file));
 const name = basename(target);
@@ -115,12 +118,26 @@ const was = statusOf(before);
 const now = statusOf(after);
 
 if (now === undefined) block(HEADER);
+const [first] = after.split("\n", 1);
+if (first.includes("<!--")) block("the first line may not hold a comment");
 // A second status or header would show the reader something else than this check sees.
-if ((after.split(/^## /m)[0].match(/\bStatus[\s*_`]*:/gi) ?? []).length > 1) block('only one "Status:" may stand above the first section');
+const intro = after.slice(first.length).split(/^## /m)[0];
+if (first.split(/\|\s*Status\s*:/i).length > 2 || /^[\s>|*+_`-]*Status[\s*_`]*:/im.test(intro)) {
+  block('only one "Status:" may stand above the first section');
+}
 if ((after.match(/^# Spec:/gm) ?? []).length > 1) block('only one "# Spec:" header is allowed');
 if (isNew && now !== "draft") block('a new spec starts with "Status: draft"; only the user approves it');
 if (now !== was && now !== "draft") block(`only the main session sets "Status: ${now}", after the user's explicit yes`);
 if (now === was && now !== "draft" && before !== after) {
   block(`this spec is ${was}: first set "Status: draft", then change the text; the user approves it again`);
+}
+if (now === "draft" && (was === "approved" || was === "implemented")) {
+  const lowered = before.replace(/^(# Spec:.*\| Status: )(?:approved|implemented)/, "$1draft");
+  if (after !== lowered) block(`this spec is ${was}: set "Status: draft" in a call that changes nothing else, then change the text`);
+  process.exit(0); // an old header may lack the ID; the next edit has to add it
+}
+const ids = [...first.matchAll(/\bSpec ID:\s*([^|]*?)\s*(?=\||$)/g)].map((match) => match[1]);
+if (ids.length !== 1 || ids[0].match(/^SPEC-(\d+)$/)?.[1] !== number) {
+  block(`the first line must hold "Spec ID: SPEC-${number}", the number in the file name`);
 }
 process.exit(0);

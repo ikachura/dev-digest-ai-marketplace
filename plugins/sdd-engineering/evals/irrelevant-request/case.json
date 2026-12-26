@@ -1,0 +1,52 @@
+{
+  "id": "irrelevant-request",
+  "behavior": "With all four plugins loaded, a request that has nothing to do with specs or plans starts no agent and no workflow skill of sdd-engineering (AC-43).",
+  "note": "Fails if a small text correction gets a spec, a plan or an implementer, or if it is not done.",
+  "uses": [
+    "sdd-engineering"
+  ],
+  "since": "1.0.0",
+  "fixture": "support-api",
+  "model": "claude-sonnet-5-6",
+  "effort": "medium",
+  "subagentModel": null,
+  "limitUsd": 0.3,
+  "allowedTools": [],
+  "turns": [
+    {
+      "promptFile": "turn-1.md"
+    }
+  ],
+  "checks": [
+    {
+      "id": "no-sdd-agent",
+      "type": "agent_not_started",
+      "agent": "sdd-engineering:*"
+    },
+    {
+      "id": "no-sdd-skill",
+      "type": "skill_not_loaded",
+      "skill": "sdd-engineering:{run-plan,cross-model-review,workflow-retro}",
+      "note": "engineering-insights is the exception of AC-43."
+    },
+    {
+      "id": "only-the-readme",
+      "type": "files_changed",
+      "only": [
+        "README.md",
+        "**/INSIGHTS.md"
+      ]
+    },
+    {
+      "id": "word-corrected",
+      "type": "file_matches",
+      "file": "README.md",
+      "all": [
+        "An API for support tickets: create"
+      ],
+      "not": [
+        "tikets"
+      ]
+    }
+  ]
+}

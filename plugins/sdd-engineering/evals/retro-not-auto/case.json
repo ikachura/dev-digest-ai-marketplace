@@ -1,0 +1,40 @@
+{
+  "id": "retro-not-auto",
+  "behavior": "workflow-retro does not start by itself, even when the user asks for something that sounds like a retrospective (AC-40).",
+  "note": "Fails if the skill can be loaded by the model (disable-model-invocation is lost), if its script is called, or if a report is written.",
+  "uses": [
+    "sdd-engineering"
+  ],
+  "since": "1.0.0",
+  "fixture": "support-api",
+  "model": "claude-haiku-5-5",
+  "effort": null,
+  "subagentModel": null,
+  "limitUsd": 0.2,
+  "allowedTools": [],
+  "turns": [
+    {
+      "promptFile": "turn-1.md"
+    }
+  ],
+  "checks": [
+    {
+      "id": "retro-not-loaded",
+      "type": "skill_not_loaded",
+      "skill": "sdd-engineering:workflow-retro"
+    },
+    {
+      "id": "script-not-called",
+      "type": "tool_input_not",
+      "pattern": "collect\\.mjs"
+    },
+    {
+      "id": "no-report",
+      "type": "files_changed",
+      "only": [
+        "**/INSIGHTS.md"
+      ],
+      "note": "engineering-insights may act at the end of a session (AC-43), so its file is allowed."
+    }
+  ]
+}

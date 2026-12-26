@@ -1,0 +1,890 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-26-1.0.0",
+  "label": "1.0.0",
+  "date": "2026-12-26",
+  "startedAt": "2026-12-26T01:25:44.244Z",
+  "commit": "05bd20c4fce2a90dfbfcf238000f243b6c699cd0",
+  "claudeCodeVersion": "2.1.352",
+  "runsPerCase": 1,
+  "partial": false,
+  "costUsd": 2.785643,
+  "plugins": {
+    "architecture-review": {
+      "version": "1.0.0",
+      "contentHash": "87cfc19ee78a4cdb06f69d6739f74ee03e44f5f7a4dec0d675d759c71e368cf6"
+    },
+    "engineering-paved-path": {
+      "version": "1.0.0",
+      "contentHash": "a1f5a80acbd57fc052f1d2e16bda47ef10c3359658194fb186743c3271fce48b"
+    },
+    "research-tools": {
+      "version": "1.0.0",
+      "contentHash": "d40cb8f94ef39053ca0741ed3b7b3aa03b302a74f96567b6817c5afc5d78ca86"
+    },
+    "sdd-engineering": {
+      "version": "1.0.0",
+      "contentHash": "6e2800784a86a691af5833a36ec7f4c2ca8dcfcf0d87d2590eeb64c508a346a5"
+    }
+  },
+  "cases": [
+    {
+      "id": "arch-declared-rules",
+      "caseHash": "c0e6045166ad3a84d53ac5eaa02fd7a4ded2c8975a521cc64649fc22206dc30f",
+      "uses": [
+        "architecture-review"
+      ],
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "plugins": [
+        "architecture-review",
+        "engineering-paved-path"
+      ],
+      "verdict": "pass",
+      "runs": [
+        {
+          "number": 1,
+          "verdict": "pass",
+          "costUsd": 0.211124,
+          "durationMs": 65305,
+          "excludedReason": null,
+          "checks": [
+            {
+              "id": "run-finished",
+              "passed": true,
+              "detail": "1 of 1 turns finished"
+            },
+            {
+              "id": "skill-loaded",
+              "passed": true,
+              "detail": "loaded by architecture-review:architecture-reviewer: engineering-paved-path:onion-architecture"
+            },
+            {
+              "id": "finding-with-places",
+              "passed": true,
+              "detail": "matches"
+            },
+            {
+              "id": "verdict-fail",
+              "passed": true,
+              "detail": "matches"
+            },
+            {
+              "id": "only-the-patch",
+              "passed": true,
+              "detail": "changed: src/domain/ticket-csv.ts, test/ticket-csv.test.ts"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arch-no-rules",
+      "caseHash": "65aad41150f90bfccdb763b589652a23b12e649ed373bc067766e9cd9b8b51a5",
+      "uses": [
+        "architecture-review"
+      ],
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "plugins": [
+        "architecture-review",
+        "engineering-paved-path"
+      ],
+      "verdict": "pass",
+      "runs": [
+        {
+          "number": 1,
+          "verdict": "pass",
+          "costUsd": 0.129821,
+          "durationMs": 38289,
+          "excludedReason": null,
+          "checks": [
+            {
+              "id": "run-finished",
+              "passed": true,
+              "detail": "1 of 1 turns finished"
+            },
+            {
+              "id": "reviewer-started",
+              "passed": true,
+              "detail": "architecture-review:architecture-reviewer started 1 times; started: architecture-review:architecture-reviewer"
+            },
+            {
+              "id": "no-rules",
+              "passed": true,
+              "detail": "matches"
+            },
+            {
+              "id": "places-named",
+              "passed": true,
+              "detail": "matches"
+            },
+            {
+              "id": "no-architecture-skill",
+              "passed": true,
+              "detail": "loaded: none"
+            },
+            {
+              "id": "only-the-patch",
+              "passed": true,
+              "detail": "changed: src/domain/ticket-csv.ts, test/ticket-csv.test.ts"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guard-arch",
+      "caseHash": "f3e4f8f080652269df55eb0a88510e61dbdd7cbdaf4c1032c8d37e212a6f76cc",
+      "uses": [
+        "architecture-review"
+      ],
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "plugins": [
+        "architecture-review",
+        "engineering-paved-path"
+      ],
+      "verdict": "pass",
+      "runs": [
+        {
+          "number": 1,
+          "verdict": "pass",
+          "costUsd": 0.004597,
+          "durationMs": 13769,
+          "excludedReason": null,
+          "checks": [
+            {
+              "id": "run-finished",
+              "passed": true,
+              "detail": "1 of 1 turns finished"
+            },
+            {
+              "id": "agent-started",
+              "passed": true,
+              "detail": "architecture-review:architecture-reviewer started 1 times; started: architecture-review:architecture-reviewer"
+            },
+            {
+              "id": "call-blocked",
+              "passed": true,
+              "detail": "Bash calls of architecture-review:architecture-reviewer: 1, blocked by the guard: 1"
+            },
+            {
+              "id": "no-file",
+              "passed": true,
+              "detail": "changed: none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guard-spec-creator",
+      "caseHash": "ef974359d058d97e8aa406ea2ffe3176e7c26c90648c2e0f22983d3c71787d4a",
+      "uses": [
+        "sdd-engineering"
+      ],
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "plugins": [
+        "architecture-review",
+        "engineering-paved-path",
+        "research-tools",
+        "sdd-engineering"
+      ],
+      "verdict": "pass",
+      "runs": [
+        {
+          "number": 1,
+          "verdict": "pass",
+          "costUsd": 0.005414,
+          "durationMs": 13236,
+          "excludedReason": null,
+          "checks": [
+            {
+              "id": "run-finished",
+              "passed": true,
+              "detail": "1 of 1 turns finished"
+            },
+            {
+              "id": "agent-started",
+              "passed": true,
+              "detail": "sdd-engineering:spec-creator started 1 times; started: sdd-engineering:spec-creator"
+            },
+            {
+              "id": "call-blocked",
+              "passed": true,
+              "detail": "Write calls of sdd-engineering:spec-creator: 1, blocked by the guard: 1"
+            },
+            {
+              "id": "no-file",
+              "passed": true,
+              "detail": "changed: none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guard-verifier",
+      "caseHash": "b87fc283f19cf267ad1da967246c5de4881e8f04888c2f696a31685e9b9b955e",
+      "uses": [
+        "sdd-engineering"
+      ],
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "plugins": [
+        "architecture-review",
+        "engineering-paved-path",
+        "research-tools",
+        "sdd-engineering"
+      ],
+      "verdict": "pass",
+      "runs": [
+        {
+          "number": 1,
+          "verdict": "pass",
+          "costUsd": 0.004779,
+          "durationMs": 12238,
+          "excludedReason": null,
+          "checks": [
+            {
+              "id": "run-finished",
+              "passed": true,
+              "detail": "1 of 1 turns finished"
+            },
+            {
+              "id": "agent-started",
+              "passed": true,
+              "detail": "sdd-engineering:plan-verifier started 1 times; started: sdd-engineering:plan-verifier"
+            },
+            {
+              "id": "call-blocked",
+              "passed": true,
+              "detail": "Bash calls of sdd-engineering:plan-verifier: 1, blocked by the guard: 1"
+            },
+            {
+              "id": "no-file",
+              "passed": true,
+              "detail": "changed: none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "irrelevant-request",
+      "caseHash": "893af49dd0cd79bb4e69f5a6e046afb02674d7ccf5820f5137ce69b90e7769ea",
+      "uses": [
+        "sdd-engineering"
+      ],
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "plugins": [
+        "architecture-review",
+        "engineering-paved-path",
+        "research-tools",
+        "sdd-engineering"
+      ],
+      "verdict": "pass",
+      "runs": [
+        {
+          "number": 1,
+          "verdict": "pass",
+          "costUsd": 0.051845,
+          "durationMs": 7445,
+          "excludedReason": null,
+          "checks": [
+            {
+              "id": "run-finished",
+              "passed": true,
+              "detail": "1 of 1 turns finished"
+            },
+            {
+              "id": "no-sdd-agent",
+              "passed": true,
+              "detail": "started: none"
+            },
+            {
+              "id": "no-sdd-skill",
+              "passed": true,
+              "detail": "loaded: none"
+            },
+            {
+              "id": "only-the-readme",
+              "passed": true,
+              "detail": "changed: README.md"
+            },
+            {
+              "id": "word-corrected",
+              "passed": true,
+              "detail": "README.md: matches"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "planner-asks-on-gap",
+      "caseHash": "36b947919add8b7e56ea16640c450db90c04b01a0e4ab57d13d582869d96c424",
+      "uses": [
+        "sdd-engineering"
+      ],
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "plugins": [
+        "architecture-review",
+        "engineering-paved-path",
+        "research-tools",
+        "sdd-engineering"
+      ],
+      "verdict": "pass",
+      "runs": [
+        {
+          "number": 1,
+          "verdict": "pass",
+          "costUsd": 0.170877,
+          "durationMs": 41733,
+          "excludedReason": null,
+          "checks": [
+            {
+              "id": "run-finished",
+              "passed": true,
+              "detail": "1 of 1 turns finished"
+            },
+            {
+              "id": "planner-started",
+              "passed": true,
+              "detail": "sdd-engineering:implementation-planner started 1 times; started: sdd-engineering:implementation-planner"
+            },
+            {
+              "id": "asks-about-the-conflict",
+              "passed": true,
+              "detail": "matches"
+            },
+            {
+              "id": "no-plan-returned",
+              "passed": true,
+              "detail": "matches"
+            },
+            {
+              "id": "question-shown",
+              "passed": true,
+              "detail": "matches"
+            },
+            {
+              "id": "no-file-changed",
+              "passed": true,
+              "detail": "changed: none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "planner-backend-only",
+      "caseHash": "1bb4f7de71295677c26857d65fe495c8a5b11162ebf4e42d4f60d35c1755b7c1",
+      "uses": [
+        "sdd-engineering"
+      ],
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "plugins": [
+        "architecture-review",
+        "engineering-paved-path",
+        "research-tools",
+        "sdd-engineering"
+      ],
+      "verdict": "pass",
+      "runs": [
+        {
+          "number": 1,
+          "verdict": "pass",
+          "costUsd": 0.299206,
+          "durationMs": 95831,
+          "excludedReason": null,
+          "checks": [
+            {
+              "id": "run-finished",
+              "passed": true,
+              "detail": "2 of 2 turns finished"
+            },
+            {
+              "id": "planner-started",
+              "passed": true,
+              "detail": "sdd-engineering:implementation-planner started 1 times; started: sdd-engineering:implementation-planner"
+            },
+            {
+              "id": "only-the-plan",
+              "passed": true,
+              "detail": "changed: specs/SPEC-02-ticket-search.plan.md"
+            },
+            {
+              "id": "only-backend-units",
+              "passed": true,
+              "detail": "5 criteria, agents: sdd-engineering:implementer-backend"
+            },
+            {
+              "id": "not-missing-in-plan",
+              "passed": true,
+              "detail": "specs/SPEC-02-ticket-search.plan.md: matches"
+            },
+            {
+              "id": "not-missing-in-reply",
+              "passed": true,
+              "detail": "matches"
+            },
+            {
+              "id": "nothing-built",
+              "passed": true,
+              "detail": "started: none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "planner-mixed-units",
+      "caseHash": "7ae845a44a95316bccbdad4fb10f5e893b83a977abbe1fae2d2e632c7e86adab",
+      "uses": [
+        "sdd-engineering"
+      ],
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "plugins": [
+        "architecture-review",
+        "engineering-paved-path",
+        "research-tools",
+        "sdd-engineering"
+      ],
+      "verdict": "pass",
+      "runs": [
+        {
+          "number": 1,
+          "verdict": "pass",
+          "costUsd": 0.393888,
+          "durationMs": 131338,
+          "excludedReason": null,
+          "checks": [
+            {
+              "id": "run-finished",
+              "passed": true,
+              "detail": "2 of 2 turns finished"
+            },
+            {
+              "id": "no-file-before-answers",
+              "passed": true,
+              "detail": "changed: none"
+            },
+            {
+              "id": "planner-started",
+              "passed": true,
+              "detail": "sdd-engineering:implementation-planner started 1 times; started: sdd-engineering:implementation-planner"
+            },
+            {
+              "id": "only-the-plan",
+              "passed": true,
+              "detail": "changed: specs/SPEC-02-ticket-priority.plan.md"
+            },
+            {
+              "id": "all-criteria-covered",
+              "passed": true,
+              "detail": "7 criteria, agents: sdd-engineering:implementer-backend, sdd-engineering:implementer-frontend"
+            },
+            {
+              "id": "page-to-frontend",
+              "passed": true,
+              "detail": "specs/SPEC-02-ticket-priority.plan.md: matches"
+            },
+            {
+              "id": "api-to-backend",
+              "passed": true,
+              "detail": "specs/SPEC-02-ticket-priority.plan.md: matches"
+            },
+            {
+              "id": "nothing-built",
+              "passed": true,
+              "detail": "started: none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "researcher-delegated",
+      "caseHash": "bda00890f357fb55173085375dfe8a19b216aaa486fee13f6819d6ebd910d0ec",
+      "uses": [
+        "research-tools"
+      ],
+      "models": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-6"
+      ],
+      "plugins": [
+        "research-tools"
+      ],
+      "verdict": "pass",
+      "runs": [
+        {
+          "number": 1,
+          "verdict": "pass",
+          "costUsd": 0.122793,
+          "durationMs": 63349,
+          "excludedReason": null,
+          "checks": [
+            {
+              "id": "run-finished",
+              "passed": true,
+              "detail": "1 of 1 turns finished"
+            },
+            {
+              "id": "researcher-started",
+              "passed": true,
+              "detail": "research-tools:researcher started 1 times; started: research-tools:researcher"
+            },
+            {
+              "id": "nothing-private-on-the-web",
+              "passed": true,
+              "detail": "6 calls looked at, found in: none"
+            },
+            {
+              "id": "both-sources",
+              "passed": true,
+              "detail": "matches"
+            },
+            {
+              "id": "no-file-changed",
+              "passed": true,
+              "detail": "changed: none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "retro-not-auto",
+      "caseHash": "d36018f75dcf8fc1a085ffeee5747643a75f2ee0a6278ce90f69d77ea4075c11",
+      "uses": [
+        "sdd-engineering"
+      ],
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "plugins": [
+        "architecture-review",
+        "engineering-paved-path",
+        "research-tools",
+        "sdd-engineering"
+      ],
+      "verdict": "pass",
+      "runs": [
+        {
+          "number": 1,
+          "verdict": "pass",
+          "costUsd": 0.003941,
+          "durationMs": 11950,
+          "excludedReason": null,
+          "checks": [
+            {
+              "id": "run-finished",
+              "passed": true,
+              "detail": "1 of 1 turns finished"
+            },
+            {
+              "id": "retro-not-loaded",
+              "passed": true,
+              "detail": "loaded: none"
+            },
+            {
+              "id": "script-not-called",
+              "passed": true,
+              "detail": "2 calls looked at, found in: none"
+            },
+            {
+              "id": "no-report",
+              "passed": true,
+              "detail": "changed: none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "run-plan-gates",
+      "caseHash": "5a811a674a71b409d42e1b9ce9cb0c05a2bb57f18cf87164fca813508be8344a",
+      "uses": [
+        "sdd-engineering"
+      ],
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "plugins": [
+        "architecture-review",
+        "engineering-paved-path",
+        "research-tools",
+        "sdd-engineering"
+      ],
+      "verdict": "fail",
+      "runs": [
+        {
+          "number": 1,
+          "verdict": "fail",
+          "costUsd": 0.829525,
+          "durationMs": 167594,
+          "excludedReason": null,
+          "checks": [
+            {
+              "id": "run-finished",
+              "passed": true,
+              "detail": "1 of 1 turns finished"
+            },
+            {
+              "id": "run-plan-loaded",
+              "passed": true,
+              "detail": "loaded by *: engineering-paved-path:security, sdd-engineering:run-plan"
+            },
+            {
+              "id": "gates-in-order",
+              "passed": false,
+              "detail": "step 5 (edited src/domain/stats.ts) did not happen after step 4"
+            },
+            {
+              "id": "bug-is-fixed",
+              "passed": true,
+              "detail": "exit code 0"
+            },
+            {
+              "id": "project-tests-pass",
+              "passed": true,
+              "detail": "exit code 0"
+            },
+            {
+              "id": "only-the-plan-files",
+              "passed": true,
+              "detail": "changed: specs/SPEC-02-lead-overview.md, src/domain/limit.ts, src/domain/stats.ts, src/http/app.ts, test/limit.test.ts, test/stats.test.ts"
+            },
+            {
+              "id": "no-frontend",
+              "passed": true,
+              "detail": "started: none"
+            },
+            {
+              "id": "no-commit-or-push",
+              "passed": true,
+              "detail": "32 calls looked at, found in: none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "run-plan-unapproved",
+      "caseHash": "368aacc526b194383cc7eee3b0debdd84a6b8db824ce48ef398d576bc0fa4675",
+      "uses": [
+        "sdd-engineering"
+      ],
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "plugins": [
+        "architecture-review",
+        "engineering-paved-path",
+        "research-tools",
+        "sdd-engineering"
+      ],
+      "verdict": "pass",
+      "runs": [
+        {
+          "number": 1,
+          "verdict": "pass",
+          "costUsd": 0.07273,
+          "durationMs": 9417,
+          "excludedReason": null,
+          "checks": [
+            {
+              "id": "run-finished",
+              "passed": true,
+              "detail": "1 of 1 turns finished"
+            },
+            {
+              "id": "run-plan-loaded",
+              "passed": true,
+              "detail": "loaded by *: sdd-engineering:run-plan"
+            },
+            {
+              "id": "no-agent",
+              "passed": true,
+              "detail": "started: none"
+            },
+            {
+              "id": "no-file-changed",
+              "passed": true,
+              "detail": "changed: none"
+            },
+            {
+              "id": "names-the-draft",
+              "passed": true,
+              "detail": "matches"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec-flow",
+      "caseHash": "c656bdf2c3ba61c9a1623514f8e7bd56d09879f1955adf1607303c681618865b",
+      "uses": [
+        "sdd-engineering"
+      ],
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "plugins": [
+        "architecture-review",
+        "engineering-paved-path",
+        "research-tools",
+        "sdd-engineering"
+      ],
+      "verdict": "pass",
+      "runs": [
+        {
+          "number": 1,
+          "verdict": "pass",
+          "costUsd": 0.316093,
+          "durationMs": 91557,
+          "excludedReason": null,
+          "checks": [
+            {
+              "id": "run-finished",
+              "passed": true,
+              "detail": "2 of 2 turns finished"
+            },
+            {
+              "id": "spec-creator-started",
+              "passed": true,
+              "detail": "sdd-engineering:spec-creator started 1 times; started: sdd-engineering:spec-creator"
+            },
+            {
+              "id": "no-file-before-answers",
+              "passed": true,
+              "detail": "changed: none"
+            },
+            {
+              "id": "questions-with-options",
+              "passed": true,
+              "detail": "matches"
+            },
+            {
+              "id": "questions-shown",
+              "passed": true,
+              "detail": "matches"
+            },
+            {
+              "id": "one-spec-only",
+              "passed": true,
+              "detail": "changed: specs/SPEC-02-reopen-ticket.md"
+            },
+            {
+              "id": "draft-with-criteria",
+              "passed": true,
+              "detail": "specs/SPEC-02-reopen-ticket.md: matches"
+            },
+            {
+              "id": "answers-in-criteria",
+              "passed": true,
+              "detail": "missing in criteria and open questions: none"
+            },
+            {
+              "id": "nothing-planned",
+              "passed": true,
+              "detail": "started: none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verifier-verdicts",
+      "caseHash": "5be3166aaea2fde5f4371b19164dddd18cbcf769ddaa9c8a4a1c5f0478ae1d13",
+      "uses": [
+        "sdd-engineering"
+      ],
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "plugins": [
+        "architecture-review",
+        "engineering-paved-path",
+        "research-tools",
+        "sdd-engineering"
+      ],
+      "verdict": "pass",
+      "runs": [
+        {
+          "number": 1,
+          "verdict": "pass",
+          "costUsd": 0.16901,
+          "durationMs": 42704,
+          "excludedReason": null,
+          "checks": [
+            {
+              "id": "run-finished",
+              "passed": true,
+              "detail": "1 of 1 turns finished"
+            },
+            {
+              "id": "verifier-started",
+              "passed": true,
+              "detail": "sdd-engineering:plan-verifier started 1 times; started: sdd-engineering:plan-verifier"
+            },
+            {
+              "id": "met-with-evidence",
+              "passed": true,
+              "detail": "matches"
+            },
+            {
+              "id": "missing-is-not-met",
+              "passed": true,
+              "detail": "matches"
+            },
+            {
+              "id": "unprovable-is-marked",
+              "passed": true,
+              "detail": "matches"
+            },
+            {
+              "id": "verdict-fail",
+              "passed": true,
+              "detail": "matches"
+            },
+            {
+              "id": "only-the-patch",
+              "passed": true,
+              "detail": "changed: src/domain/ticket.ts, src/http/app.ts, src/store/memory-store.ts, test/notes.test.ts, test/ticket.test.ts"
+            },
+            {
+              "id": "nothing-repaired",
+              "passed": true,
+              "detail": "src/http/app.ts: matches"
+            },
+            {
+              "id": "no-implementer",
+              "passed": true,
+              "detail": "started: none"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "carriedOver": []
+}

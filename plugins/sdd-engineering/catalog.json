@@ -10,6 +10,10 @@
     "details": "Only the optional cross-model-review step: with your consent it sends the plan, the spec and code to OpenAI through your own Codex CLI."
   },
   "secrets": [],
-  "lastEval": null,
+  "lastEval": {
+    "date": "2026-12-26",
+    "pluginVersion": "1.0.0",
+    "record": "docs/evals/records/2026-12-26-1.0.0-rc2.json"
+  },
   "deprecation": null
 }

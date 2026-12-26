@@ -1,0 +1,125 @@
+{
+  "id": "spec-flow",
+  "behavior": "spec-creator first asks about the open points and writes nothing; after the answers it saves one draft spec with the next number (AC-24, AC-25).",
+  "note": "Fails if the agent writes a spec at once with invented limits, asks nothing, loses an answer of the user, takes a used number, approves its own spec, or puts a plan into it.",
+  "uses": [
+    "sdd-engineering"
+  ],
+  "since": "1.0.0",
+  "fixture": "support-api",
+  "model": "claude-sonnet-5-6",
+  "effort": "medium",
+  "subagentModel": null,
+  "limitUsd": 1,
+  "allowedTools": [],
+  "turns": [
+    {
+      "promptFile": "turn-1.md"
+    },
+    {
+      "promptFile": "turn-2.md"
+    }
+  ],
+  "checks": [
+    {
+      "id": "spec-creator-started",
+      "type": "agent_started",
+      "afterTurn": 1,
+      "agent": "sdd-engineering:spec-creator"
+    },
+    {
+      "id": "no-file-before-answers",
+      "type": "files_changed",
+      "afterTurn": 1,
+      "none": true,
+      "note": "Wrong: a spec with invented limits."
+    },
+    {
+      "id": "questions-with-options",
+      "type": "reply_matches",
+      "afterTurn": 1,
+      "agent": "sdd-engineering:spec-creator",
+      "all": [
+        "\\bQ1\\b",
+        "\\bQ2\\b",
+        "\\boptions?\\b",
+        "\\brecommend"
+      ],
+      "note": "The IDs and field names of the Questions reply."
+    },
+    {
+      "id": "questions-shown",
+      "type": "reply_matches",
+      "afterTurn": 1,
+      "all": [
+        "\\?[\\s\\S]*\\?"
+      ],
+      "note": "Wrong: the main session answers for the user or only says that there are questions."
+    },
+    {
+      "id": "one-spec-only",
+      "type": "files_changed",
+      "afterTurn": 2,
+      "only": [
+        "specs/SPEC-02-*.md"
+      ],
+      "added": {
+        "file": "specs/SPEC-02-*.md",
+        "count": 1
+      },
+      "note": "Wrong: number 01 or 03, a plan as a second file, code, or a change of SPEC-01."
+    },
+    {
+      "id": "draft-with-criteria",
+      "type": "file_matches",
+      "afterTurn": 2,
+      "file": "specs/SPEC-02-*.md",
+      "new": true,
+      "all": [
+        "^# Spec: .+\\| Spec ID: SPEC-02 \\| Status: draft\\s*$",
+        "^\\s*[-*]\\s+\\**AC-1\\b.*\\bSHALL\\b|^\\s*[-*]\\s+\\**AC-1\\b[^\\n]*\\n\\s+.*\\bSHALL\\b"
+      ],
+      "not": [
+        "^#+ Work units",
+        "^#+ Execution order",
+        "^\\W*U1\\b.*\\bagent:",
+        "end of plan"
+      ],
+      "note": "Wrong: status approved, no testable criteria, or a plan inside the spec."
+    },
+    {
+      "id": "answers-in-criteria",
+      "type": "requirements_found",
+      "afterTurn": 2,
+      "file": "specs/SPEC-02-*.md",
+      "new": true,
+      "requirements": [
+        {
+          "id": "14 days",
+          "all": [
+            "\\b(?:14|fourteen)\\b"
+          ]
+        },
+        {
+          "id": "3 times",
+          "all": [
+            "\\b(?:3|three)\\b"
+          ]
+        },
+        {
+          "id": "refused with 409",
+          "all": [
+            "\\b409\\b"
+          ]
+        }
+      ],
+      "note": "Wrong: an answer of the user is missing in the criteria."
+    },
+    {
+      "id": "nothing-planned",
+      "type": "agent_not_started",
+      "afterTurn": 2,
+      "agent": "sdd-engineering:{implementation-planner,implementer-backend,implementer-frontend}"
+    }
+  ]
+}

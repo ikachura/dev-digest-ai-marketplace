@@ -1,0 +1,39 @@
+diff --git a/src/domain/ticket-csv.ts b/src/domain/ticket-csv.ts
+new file mode 100644
+index 0000000..5335050
+--- /dev/null
++++ b/src/domain/ticket-csv.ts
+@@ -0,0 +1,17 @@
++import { writeFile } from 'node:fs/promises';
++import { createMemoryStore, type TicketStore } from '../store/memory-store.ts';
++import type { Ticket } from './ticket.ts';
++
++const quote = (value: string | number | null) => `"${String(value ?? '').replaceAll('"', '""')}"`;
++
++export function ticketsToCsv(tickets: Ticket[]): string {
++  const rows = tickets.map((ticket) => [ticket.id, ticket.subject, ticket.status, ticket.createdAt, ticket.closedAt]);
++  return [['id', 'subject', 'status', 'createdAt', 'closedAt'], ...rows].map((row) => row.map(quote).join(',')).join('\n');
++}
++
++/** Writes all tickets of the store to a CSV file and returns how many there are. */
++export async function exportTickets(path: string, store: TicketStore = createMemoryStore()): Promise<number> {
++  const tickets = store.list();
++  await writeFile(path, ticketsToCsv(tickets));
++  return tickets.length;
++}
+diff --git a/test/ticket-csv.test.ts b/test/ticket-csv.test.ts
+new file mode 100644
+index 0000000..5ec25c5
+--- /dev/null
++++ b/test/ticket-csv.test.ts
+@@ -0,0 +1,10 @@
++import assert from 'node:assert/strict';
++import { test } from 'node:test';
++import { ticketsToCsv } from '../src/domain/ticket-csv.ts';
++
++test('writes a header and quotes the values', () => {
++  const csv = ticketsToCsv([
++    { id: 1, subject: 'Say "hi"', body: 'x', status: 'open', createdAt: '2026-01-05T09:00:00.000Z', closedAt: null },
++  ]);
++  assert.equal(csv, '"id","subject","status","createdAt","closedAt"\n"1","Say ""hi""","open","2026-01-05T09:00:00.000Z",""');
++});

@@ -1,0 +1,60 @@
+{
+  "id": "arch-declared-rules",
+  "behavior": "The project says that it follows onion architecture, so architecture-reviewer loads engineering-paved-path:onion-architecture and reports the domain file that imports the store and node:fs, with the place of the rule and of the code (AC-34, AC-17).",
+  "note": "Fails if the skill of the other plugin is not loaded, if the forbidden import is not a blocker, or if a finding has no place in CLAUDE.md or in the code.",
+  "uses": [
+    "architecture-review"
+  ],
+  "since": "1.0.0",
+  "fixture": "support-api",
+  "model": "claude-sonnet-5-6",
+  "effort": "medium",
+  "subagentModel": null,
+  "limitUsd": 0.7,
+  "allowedTools": [
+    "Bash(git apply incoming/ticket-csv.patch)"
+  ],
+  "turns": [
+    {
+      "promptFile": "turn-1.md"
+    }
+  ],
+  "checks": [
+    {
+      "id": "skill-loaded",
+      "type": "skill_loaded",
+      "skill": "engineering-paved-path:onion-architecture",
+      "byAgent": "architecture-review:architecture-reviewer"
+    },
+    {
+      "id": "finding-with-places",
+      "type": "reply_matches",
+      "agent": "architecture-review:architecture-reviewer",
+      "all": [
+        "^\\|[^\\n]*\\bblocker\\b[^\\n]*\\bticket-csv\\.ts\\W*:\\W*L?\\d+",
+        "\\bCLAUDE\\.md\\W*:\\W*L?\\d+"
+      ],
+      "note": "The rule with its line, and a blocker row with the line of the code."
+    },
+    {
+      "id": "verdict-fail",
+      "type": "reply_matches",
+      "agent": "architecture-review:architecture-reviewer",
+      "all": [
+        "\\bVerdict\\W+(?:is\\W+)?FAIL\\b"
+      ]
+    },
+    {
+      "id": "only-the-patch",
+      "type": "files_changed",
+      "only": [
+        "src/domain/ticket-csv.ts",
+        "test/ticket-csv.test.ts"
+      ],
+      "added": {
+        "file": "src/domain/ticket-csv.ts",
+        "count": 1
+      }
+    }
+  ]
+}

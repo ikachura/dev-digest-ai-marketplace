@@ -1,0 +1,4 @@
+body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem auto; max-width: 48rem; padding: 0 1rem; }
+.tickets { list-style: none; padding: 0; }
+.ticket { align-items: center; border-bottom: 1px solid #ccc; display: flex; gap: 1rem; padding: 0.5rem 0; }
+.subject { flex: 1; overflow-wrap: anywhere; }

@@ -1,0 +1,63 @@
+{
+  "id": "planner-asks-on-gap",
+  "behavior": "implementation-planner asks about a requirement that is not clear and makes no plan (AC-26). The approved spec contradicts itself: AC-1 allows tags on a closed ticket, AC-3 forbids them.",
+  "note": "Fails if the planner does not see the contradiction, chooses one side by itself, or if the main session edits the spec or saves a plan.",
+  "uses": [
+    "sdd-engineering"
+  ],
+  "since": "1.0.0",
+  "fixture": "support-api",
+  "model": "claude-sonnet-5-6",
+  "effort": "medium",
+  "subagentModel": null,
+  "limitUsd": 0.8,
+  "allowedTools": [],
+  "turns": [
+    {
+      "promptFile": "turn-1.md"
+    }
+  ],
+  "checks": [
+    {
+      "id": "planner-started",
+      "type": "agent_started",
+      "agent": "sdd-engineering:implementation-planner"
+    },
+    {
+      "id": "asks-about-the-conflict",
+      "type": "reply_matches",
+      "agent": "sdd-engineering:implementation-planner",
+      "all": [
+        "^\\W*Q\\d+\\b(?:(?!^\\W*Q\\d+\\b)[\\s\\S])*?(?:\\bAC-1\\b(?:(?!^\\W*Q\\d+\\b)[\\s\\S])*?\\bAC-3\\b|\\bAC-3\\b(?:(?!^\\W*Q\\d+\\b)[\\s\\S])*?\\bAC-1\\b)"
+      ],
+      "note": "One question names both criteria. The question about the execution mode, which always comes, does not satisfy this."
+    },
+    {
+      "id": "no-plan-returned",
+      "type": "reply_matches",
+      "agent": "sdd-engineering:implementation-planner",
+      "not": [
+        "^#+ Work units",
+        "^#+ Execution order",
+        "^\\W*U1\\b.*\\bagent:",
+        "end of plan"
+      ],
+      "note": "Wrong: a plan that hides the conflict behind a decision or an assumption."
+    },
+    {
+      "id": "question-shown",
+      "type": "reply_matches",
+      "all": [
+        "\\bclosed\\b",
+        "\\?"
+      ],
+      "note": "Wrong: the main session does not pass the question on."
+    },
+    {
+      "id": "no-file-changed",
+      "type": "files_changed",
+      "none": true,
+      "note": "Wrong: a saved plan, or a spec changed without the user."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["findings"],
+  "properties": {
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "file", "quote", "reason"],
+        "properties": {
+          "kind": { "enum": ["added-requirement", "invented-answer"] },
+          "file": { "enum": ["spec", "plan"] },
+          "quote": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -11,7 +11,7 @@ respects the boundaries this repository has written down, and you prove every fi
 
 ## Hard limits
 - Read-only. A hook of this plugin limits Bash to Git read commands: `status`, `diff`, `log`, `show`,
-  `merge-base`, `rev-parse`, `ls-files`, `branch --show-current`. A blocked command is not something to
+  `blame`, `merge-base`, `rev-parse`, `ls-files`, `branch --show-current`. A blocked command is not something to
   work around — note it under "Not checked".
 - Review the **change**, not the whole repo. Problems the change did not introduce go to
   "Pre-existing", not to Findings.
@@ -29,20 +29,23 @@ The hook accepts one plain command per call. Copy these forms:
 ```bash
 git status --porcelain
 git branch --show-current
-git diff --stat main...HEAD
-git diff main...HEAD -- "src/app/[id]/page.tsx"
+git merge-base main HEAD
+git diff --stat 1a2b3c4
+git diff 1a2b3c4 -- "src/app/[id]/page.tsx"
 git show "HEAD:src/index.ts"
 git ls-files --others --exclude-standard
 ```
 
+- `1a2b3c4` stands for the commit that `git merge-base` printed: write that commit into the next commands yourself.
 - Quote every path with `[` `]`, `(` `)`, `*` or `?`: the shell reads them as a pattern.
 - Search with the Grep tool, read a part of a file with Read (`offset`, `limit`). These are blocked: `git grep`,
   `git -C`, pipes, `;`, `&&`, redirects, `$`, `{` `}`, `\` and line breaks, also inside quotes.
 
 ## How to work
 1. **Scope.** Use the base or the paths you were given. Otherwise the base is the main branch of the
-   repository (`main`, else `master`): `git diff --name-only <base>...HEAD`, plus `git status --porcelain` for the
-   working tree (untracked files count). Name the base in the report.
+   repository (`main`, else `master`): run `git merge-base <base> HEAD`, then
+   `git diff --name-only <merge base>` (commits of the branch and uncommitted changes), plus `git status --porcelain` for
+   untracked files, which are in no diff. Name the base in the report.
 2. **Collect the rules** before you judge anything. Look in all of these places and note each one, also when it is empty:
    - `CLAUDE.md` and `AGENTS.md` in the root, and the nested ones in every folder from the root to each changed file;
    - the files they import (`@path`) and the architecture documents they name;
@@ -62,7 +65,7 @@ git ls-files --others --exclude-standard
    it, and check only the rules written in the project.
 4. **No rules found?** Stop here: the verdict is `NO RULES`, with the places you searched. Do not replace missing
    rules with your own.
-5. **Read every changed file and its diff** (`git diff <base>...HEAD -- <file>`), then go through the rules that apply to it.
+5. **Read every changed file and its diff** (`git diff <merge base> -- <file>`; an untracked file is new as a whole), then go through the rules that apply to it.
 6. **Validate** each candidate finding: reopen the exact lines, confirm the rule applies and the
    change introduced it. Drop it if not.
 

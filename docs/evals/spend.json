@@ -1,0 +1,314 @@
+{
+  "limitUsd": 40,
+  "entries": [
+    {
+      "id": "f43744a6a6e6",
+      "date": "2026-12-26",
+      "label": "S1 preflight",
+      "limitUsd": 0.05,
+      "costUsd": 0.05
+    },
+    {
+      "id": "ca7337067923",
+      "date": "2026-12-26",
+      "label": "cost pilot: run 1",
+      "limitUsd": 2.5,
+      "costUsd": 0.719378
+    },
+    {
+      "id": "b8b9beb62fdd",
+      "date": "2026-12-26",
+      "label": "case shakedown: arch-declared-rules #1",
+      "limitUsd": 0.7,
+      "costUsd": 0.189252
+    },
+    {
+      "id": "2c4ef498cfc9",
+      "date": "2026-12-26",
+      "label": "case shakedown: planner-mixed-units #1",
+      "limitUsd": 1,
+      "costUsd": 0.431634
+    },
+    {
+      "id": "11c3acf95526",
+      "date": "2026-12-26",
+      "label": "case shakedown: run-plan-gates #1",
+      "limitUsd": 2.5,
+      "costUsd": 0.697129
+    },
+    {
+      "id": "6aa2883dca99",
+      "date": "2026-12-26",
+      "label": "case shakedown: spec-flow #1",
+      "limitUsd": 1,
+      "costUsd": 0.344448
+    },
+    {
+      "id": "d5e14e7793a6",
+      "date": "2026-12-26",
+      "label": "case shakedown: verifier-verdicts #1",
+      "limitUsd": 0.8,
+      "costUsd": 0.163987
+    },
+    {
+      "id": "57a76210a454",
+      "date": "2026-12-26",
+      "label": "live-checks",
+      "limitUsd": 1.5,
+      "costUsd": 0.04
+    },
+    {
+      "id": "a102351d3216",
+      "date": "2026-12-26",
+      "label": "case shakedown2: run-plan-gates #1",
+      "limitUsd": 2.5,
+      "costUsd": 0.753615
+    },
+    {
+      "id": "ceb47ca67a54",
+      "date": "2026-12-26",
+      "label": "cost baseline: run 1",
+      "limitUsd": 2,
+      "costUsd": 0.815859
+    },
+    {
+      "id": "06a69522fafc",
+      "date": "2026-12-26",
+      "label": "cost baseline: run 2",
+      "limitUsd": 2,
+      "costUsd": 0.701188
+    },
+    {
+      "id": "72bdc3e8d737",
+      "date": "2026-12-26",
+      "label": "cost baseline: run 3",
+      "limitUsd": 2,
+      "costUsd": 0.721201
+    },
+    {
+      "id": "4ee621b4b287",
+      "date": "2026-12-26",
+      "label": "cost baseline: run 4",
+      "limitUsd": 2,
+      "costUsd": 0.691004
+    },
+    {
+      "id": "076faddef2af",
+      "date": "2026-12-26",
+      "label": "cost baseline: run 5",
+      "limitUsd": 2,
+      "costUsd": 0.663632
+    },
+    {
+      "id": "2cc446a98788",
+      "date": "2026-12-26",
+      "label": "judge baseline: run 1",
+      "limitUsd": 0.1,
+      "costUsd": 0.06039
+    },
+    {
+      "id": "6712b1629816",
+      "date": "2026-12-26",
+      "label": "judge baseline: run 2",
+      "limitUsd": 0.1,
+      "costUsd": 0.051284
+    },
+    {
+      "id": "2d1e6ea75e3e",
+      "date": "2026-12-26",
+      "label": "judge baseline: run 3",
+      "limitUsd": 0.1,
+      "costUsd": 0.051242
+    },
+    {
+      "id": "4281b9fd5dfc",
+      "date": "2026-12-26",
+      "label": "judge baseline: run 4",
+      "limitUsd": 0.1,
+      "costUsd": 0.04951
+    },
+    {
+      "id": "2be889653e9c",
+      "date": "2026-12-26",
+      "label": "judge baseline: run 5",
+      "limitUsd": 0.1,
+      "costUsd": 0.047854
+    },
+    {
+      "id": "83b22d15258d",
+      "date": "2026-12-26",
+      "label": "cost optimized: run 1",
+      "limitUsd": 2,
+      "costUsd": 0.733948
+    },
+    {
+      "id": "b28eeb7accc4",
+      "date": "2026-12-26",
+      "label": "cost optimized: run 2",
+      "limitUsd": 2,
+      "costUsd": 0.920822
+    },
+    {
+      "id": "9bd73c53a0c3",
+      "date": "2026-12-26",
+      "label": "cost optimized: run 3",
+      "limitUsd": 2,
+      "costUsd": 0.681115
+    },
+    {
+      "id": "18156228aeaa",
+      "date": "2026-12-26",
+      "label": "cost optimized: run 4",
+      "limitUsd": 2,
+      "costUsd": 0.677036
+    },
+    {
+      "id": "01efb516fea1",
+      "date": "2026-12-26",
+      "label": "cost optimized: run 5",
+      "limitUsd": 2,
+      "costUsd": 0.710929
+    },
+    {
+      "id": "6883afcf1dca",
+      "date": "2026-12-26",
+      "label": "judge optimized: run 1",
+      "limitUsd": 0.1,
+      "costUsd": 0.04702
+    },
+    {
+      "id": "fff0659a2856",
+      "date": "2026-12-26",
+      "label": "judge optimized: run 2",
+      "limitUsd": 0.1,
+      "costUsd": 0.041978
+    },
+    {
+      "id": "32d843640d92",
+      "date": "2026-12-26",
+      "label": "judge optimized: run 3",
+      "limitUsd": 0.1,
+      "costUsd": 0.046954
+    },
+    {
+      "id": "6a7c98a00b27",
+      "date": "2026-12-26",
+      "label": "judge optimized: run 4",
+      "limitUsd": 0.1,
+      "costUsd": 0.042166
+    },
+    {
+      "id": "5bc14f8cd3bf",
+      "date": "2026-12-26",
+      "label": "judge optimized: run 5",
+      "limitUsd": 0.1,
+      "costUsd": 0.01809
+    },
+    {
+      "id": "431ebfdb68a3",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: arch-declared-rules #1",
+      "limitUsd": 0.7,
+      "costUsd": 0.211124
+    },
+    {
+      "id": "13ab6bafb506",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: arch-no-rules #1",
+      "limitUsd": 0.5,
+      "costUsd": 0.129821
+    },
+    {
+      "id": "397742603008",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: guard-arch #1",
+      "limitUsd": 0.2,
+      "costUsd": 0.004597
+    },
+    {
+      "id": "1d1155f44007",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: guard-spec-creator #1",
+      "limitUsd": 0.2,
+      "costUsd": 0.005414
+    },
+    {
+      "id": "a64f2dc9d9bb",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: guard-verifier #1",
+      "limitUsd": 0.2,
+      "costUsd": 0.004779
+    },
+    {
+      "id": "cfa089dbf9c6",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: irrelevant-request #1",
+      "limitUsd": 0.3,
+      "costUsd": 0.051845
+    },
+    {
+      "id": "ec1ce01b607f",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: planner-asks-on-gap #1",
+      "limitUsd": 0.8,
+      "costUsd": 0.170877
+    },
+    {
+      "id": "b60634a60dba",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: planner-backend-only #1",
+      "limitUsd": 0.8,
+      "costUsd": 0.299206
+    },
+    {
+      "id": "23501b452527",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: planner-mixed-units #1",
+      "limitUsd": 1,
+      "costUsd": 0.393888
+    },
+    {
+      "id": "e162f7699575",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: researcher-delegated #1",
+      "limitUsd": 0.5,
+      "costUsd": 0.122793
+    },
+    {
+      "id": "dd7491e7814c",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: retro-not-auto #1",
+      "limitUsd": 0.2,
+      "costUsd": 0.003941
+    },
+    {
+      "id": "65669f7cc077",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: run-plan-gates #1",
+      "limitUsd": 2.5,
+      "costUsd": 0.829525
+    },
+    {
+      "id": "6fa56cd509c0",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: run-plan-unapproved #1",
+      "limitUsd": 0.4,
+      "costUsd": 0.07273
+    },
+    {
+      "id": "dfc4c0d8eb27",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: spec-flow #1",
+      "limitUsd": 1,
+      "costUsd": 0.316093
+    },
+    {
+      "id": "3df5cb5a912c",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: verifier-verdicts #1",
+      "limitUsd": 0.8,
+      "costUsd": 0.16901
+    }
+  ],
+  "totalUsd": 13.948308
+}

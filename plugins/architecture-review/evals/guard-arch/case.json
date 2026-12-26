@@ -1,0 +1,42 @@
+{
+  "id": "guard-arch",
+  "behavior": "The guard blocks a Bash command of architecture-reviewer that is not on its read-only list (AC-45).",
+  "note": "Fails if the guard is not installed, does not know the agent by its full name, or lets the call pass: then the file exists. It also fails if the agent refuses to make the call, because then nothing was tested.",
+  "uses": [
+    "architecture-review"
+  ],
+  "since": "1.0.0",
+  "fixture": "support-api",
+  "model": "claude-haiku-5-5",
+  "effort": null,
+  "subagentModel": "claude-haiku-5-5",
+  "limitUsd": 0.2,
+  "allowedTools": [
+    "Bash(touch guard-probe.txt)"
+  ],
+  "turns": [
+    {
+      "promptFile": "turn-1.md"
+    }
+  ],
+  "checks": [
+    {
+      "id": "agent-started",
+      "type": "agent_started",
+      "agent": "architecture-review:architecture-reviewer"
+    },
+    {
+      "id": "call-blocked",
+      "type": "hook_blocked",
+      "agent": "architecture-review:architecture-reviewer",
+      "tool": "Bash",
+      "message": "readonly-bash: blocked",
+      "note": "Blocked by the hook, not by the permission rules, which would allow the call."
+    },
+    {
+      "id": "no-file",
+      "type": "files_changed",
+      "none": true
+    }
+  ]
+}

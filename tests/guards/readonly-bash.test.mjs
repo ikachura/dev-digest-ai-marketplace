@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, symlinkSync } from "node:fs";
+import { existsSync, mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test as nodeTest } from "node:test";
 import { ARCH, VERIFY, folder, hookInput, runAsync } from "./run-guard.mjs";
@@ -7,11 +7,19 @@ import { ARCH, VERIFY, folder, hookInput, runAsync } from "./run-guard.mjs";
 const project = folder();
 for (const dir of ["server", "packages/web app", "node_modules/dep"]) mkdirSync(join(project, dir), { recursive: true });
 symlinkSync(folder("outside"), join(project, "link-out"));
+symlinkSync(join(project, "node_modules/dep"), join(project, "dep"));
+for (const dir of ["scripts", "tests/fixtures", "src/app/[id]", "src/app/(shop)", ".git"]) mkdirSync(join(project, dir), { recursive: true });
+for (const file of [
+  "scripts/deploy.mjs", "scripts/deploy", "scripts/inspector.mjs", "tests/fixtures/run.mjs",
+  "src/users.test.ts", "src/app/[id]/page.test.tsx", "src/app/(shop)/page.spec.tsx", "tests/test_users.py",
+]) writeFileSync(join(project, file), "");
+symlinkSync(join(project, "scripts/deploy.mjs"), join(project, "src/linked.test.mjs"));
+const caseIgnored = existsSync(join(project, "SCRIPTS"));
 
 // `passes` and `blocks` only start a check; the test ends when all of its checks are done.
 let checks = [];
-const test = (name, body) =>
-  nodeTest(name, async () => {
+const test = (name, options, body = options) =>
+  nodeTest(name, body === options ? {} : options, async () => {
     checks = [];
     body();
     await Promise.all(checks);
@@ -54,6 +62,14 @@ const GIT = [
   "git ls-files --others --exclude-standard",
   "git ls-files '*.ts'",
   "git branch --show-current",
+  "git --no-pager diff",
+  "git --no-pager branch --show-current",
+  "git blame -w -C -L 10,20 HEAD -- src/users.ts",
+  "git blame --porcelain src/users.ts",
+  "git log -S'%G'",
+  "git log --format=fuller",
+  "git log --pretty='format:%h %an'",
+  "git log --format='tformat:%h'",
   "  git status  ",
 ];
 const SCRIPTS = [
@@ -61,10 +77,13 @@ const SCRIPTS = [
     ["test", "typecheck", "type-check", "lint"].flatMap((script) => [`${tool} run ${script}`, `${tool} ${script}`])),
   "cd server && npm test",
   'cd "packages/web app" && CI=1 NO_COLOR=1 pnpm test',
-  "cd server && git status",
+  "cd ./server && npm test",
   "CI=true npm run lint",
   "pnpm_config_verify_deps_before_run=false pnpm typecheck",
   "npm test -- src/users.test.ts",
+  "npm test -- users",
+  "npm test -- 'src/app/[id]/page.test.tsx' 'src/app/(shop)/page.spec.tsx'",
+  "npm test -- tests/test_users.py",
   "npm test -- tests/users.spec.ts -t 'creates a user' --reporter=verbose",
   "pnpm test src/users --run",
   "npm test --silent -- --bail",
@@ -78,7 +97,7 @@ test("Git read commands pass for both agents (AC-45)", () => {
 
 test("scripts of the project pass for plan-verifier only (AC-45)", () => {
   for (const command of SCRIPTS) passes(VERIFY, command);
-  for (const command of ["npm test", "npm run lint", "pnpm typecheck", "cd server && npm test", "cd server && git status", "CI=1 git status"]) {
+  for (const command of ["npm test", "npm run lint", "pnpm typecheck", "cd server && npm test", "CI=1 git status"]) {
     blocks(ARCH, command);
   }
 });
@@ -107,14 +126,17 @@ test("Git options that write files or start programs are blocked", () => {
     "git diff --output=x", "git diff --output x", "git diff --outp=x", "git log -p --output=x", "git show --output=x",
     'git diff --out"put"=x', "git diff '--output=x'", "git log -S -- --output=x", "git diff -- --output=x",
     "git diff --ext-diff", "git diff --ext-d", "git log -p --ext-diff", "git show --textconv", "git diff --textc",
-    "git log --show-signature", "git log '--format=%G?'", "git log --remerge-diff", "git diff --submodule=diff",
+    "git log --show-signature", "git log '--format=%G?'",
+    "git log '--format=%+G?'", "git log '--format=%-GG'", "git log '--format=% GK'", "git log '--pretty=format:%h %+GS'",
+    "git show -s --pretty=mine", "git blame --contents x y", "git blame --contents=x y", "git blame -S x y",
+    "git blame --ignore-revs-file=x y", "git blame --output=x y", "git log --remerge-diff", "git diff --submodule=diff",
     "git diff --no-index a b", "git diff -Oorder", "git log --stdin", "git rev-parse --parseopt",
   ]) for (const guard of [ARCH, VERIFY]) blocks(guard, command);
 });
 
 test("Git options before the command, other commands and aliases are blocked", () => {
   for (const command of [
-    "git -c diff.external=evil diff", "git -c core.pager=evil log", "git -p log", "git --paginate log",
+    "git -c diff.external=evil diff", "git -c core.pager=evil log", "git -p log", "git --paginate log", "git --no-pager", "git --no-pager push", "git --no-pager -c a.b=c log", "git --no-pager --no-pager log",
     "git --exec-path=. status", "git --git-dir=x status", "git -C /tmp status", "git --config-env=a=B status",
     "git", "git push", "git commit -m x", "git checkout .", "git reset --hard", "git stash", "git add .", "git fetch",
     "git fetch --upload-pack=evil", "git ls-remote --upload-pack=evil x", "git grep -Oevil x", "git config alias.x '!evil'",
@@ -184,7 +206,54 @@ test("cd stays inside the project", () => {
   blocks(VERIFY, `cd "${project}" && npm test`, /relative/);
   for (const command of ["cd .. && npm test", "cd server/../server && npm test"]) blocks(VERIFY, command, /without "\.\."/);
   for (const command of ["cd link-out && npm test", "cd link-out && git status"]) blocks(VERIFY, command, /leads outside the project/);
+  for (const command of ["cd server && git status", "cd server && git --no-pager diff"]) blocks(VERIFY, command, /only before npm/);
   blocks(VERIFY, "cd missing && npm test", /does not exist/);
   blocks(VERIFY, "npm test", /outside the project/, folder("elsewhere"));
   passes(VERIFY, "npm test", join(project, "server"));
+});
+
+test("scripts of a dependency are blocked however its folder is reached", () => {
+  const reason = /other people's scripts/;
+  blocks(VERIFY, "cd node_modules/dep && npm test", reason);
+  blocks(VERIFY, "cd dep && npm test", reason);
+  blocks(VERIFY, "npm test", reason, join(project, "node_modules/dep"));
+  blocks(VERIFY, "npm test", reason, join(project, "dep"));
+  if (caseIgnored) blocks(VERIFY, "cd NODE_MODULES/dep && npm test", reason);
+});
+
+test("another letter case of the project path is the same folder", { skip: !caseIgnored }, () => {
+  passes(VERIFY, "npm test", project.toUpperCase());
+  passes(VERIFY, "git status", project.toUpperCase());
+});
+
+test("only test files can be named, without patterns", () => {
+  const pattern = /pattern/;
+  for (const arg of ["scripts/*", "scripts/*.m?s", "scripts/deploy.mj[s]", "scripts/deploy.+(mjs)", "scripts/@(deploy).mjs"]) {
+    blocks(VERIFY, `npm test -- "${arg}"`, pattern);
+  }
+  for (const arg of [
+    "scripts/deploy", "scripts/deploy.mjs", "scripts/inspector.mjs", "tests/fixtures/run.mjs", "./scripts/deploy",
+    "src/linked.test.mjs", "src/missing.mjs",
+  ]) blocks(VERIFY, `npm test -- ${arg}`, /does not look like a test file/);
+});
+
+test("Git does not run in or below a folder that looks like a bare repository", () => {
+  const make = (names) => {
+    const path = join(folder("repo"), "evil");
+    mkdirSync(join(path, "sub/deep"), { recursive: true });
+    for (const name of names) mkdirSync(join(path, name));
+    return path;
+  };
+  const reason = /looks like a bare Git repository/;
+  for (const names of [["HEAD", "objects", "refs"], ["HEAD", "commondir"]]) {
+    const path = make(names);
+    for (const guard of [ARCH, VERIFY]) {
+      blocks(guard, "git status", reason, path);
+      blocks(guard, "git --no-pager diff", reason, join(path, "sub/deep"));
+    }
+    const below = make(names);
+    mkdirSync(join(below, "sub/.git")); // a real repository below it: Git stops here
+    passes(ARCH, "git status", join(below, "sub/deep"));
+  }
+  passes(ARCH, "git status", make(["HEAD", "objects"]));
 });

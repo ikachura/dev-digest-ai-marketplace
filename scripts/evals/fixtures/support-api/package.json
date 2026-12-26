@@ -1,0 +1,14 @@
+{
+  "name": "support-api",
+  "version": "0.3.0",
+  "private": true,
+  "description": "A small support ticket API on Node built-ins",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "node --test \"test/**/*.test.ts\""
+  }
+}

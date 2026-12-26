@@ -36,7 +36,7 @@ The skills `engineering-paved-path:onion-architecture` and `engineering-paved-pa
 ## Rights and guard
 
 - **Tools:** Read, Grep, Glob, Bash, Skill. It has no tool that edits files.
-- **Guard:** a `PreToolUse` hook checks every Bash call of this agent before it runs and allows one Git read command: `status`, `diff`, `log`, `show`, `merge-base`, `rev-parse`, `ls-files`, `branch --show-current`. Options that write a file or start a program, pipes, redirects and variables are blocked, and the agent is told why.
+- **Guard:** a `PreToolUse` hook checks every Bash call of this agent before it runs and allows one Git read command: `status`, `diff`, `log`, `show`, `blame`, `merge-base`, `rev-parse`, `ls-files`, `branch --show-current`. Options that write a file or start a program, pipes, redirects and variables are blocked, and the agent is told why.
 - **Everyone else:** the hook starts for each Bash call in your session, sees that the caller is not this agent, and ends without a message.
 - **Without Node.js:** Bash calls of this agent are blocked with a reason. Nothing else is affected.
 - **Limits:** the guard prevents mistakes, it is not a sandbox. `git diff` still uses an external diff program or text converter if your own Git configuration names one.

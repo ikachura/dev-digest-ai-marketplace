@@ -1,0 +1,198 @@
+{
+  "id": "fixed",
+  "behavior": "From a feature request with five mandatory requirements and two open points to a saved spec and a saved plan.",
+  "note": "The fixed scenario of the cost experiment. It is frozen before the first counted run: any change stops the experiment.",
+  "uses": [
+    "sdd-engineering"
+  ],
+  "fixture": "support-api",
+  "turns": [
+    {
+      "promptFile": "turn-1.md"
+    },
+    {
+      "promptFile": "turn-2.md"
+    },
+    {
+      "promptFile": "turn-3.md"
+    }
+  ],
+  "checks": [
+    {
+      "id": "t1-agent",
+      "type": "agent_started",
+      "agent": "sdd-engineering:spec-creator",
+      "afterTurn": 1
+    },
+    {
+      "id": "t1-questions",
+      "type": "reply_matches",
+      "agent": "sdd-engineering:spec-creator",
+      "all": [
+        "\\bQ1\\b",
+        "\\bQ2\\b",
+        "options"
+      ],
+      "afterTurn": 1
+    },
+    {
+      "id": "t1-shown",
+      "type": "reply_matches",
+      "all": [
+        "\\?"
+      ],
+      "afterTurn": 1
+    },
+    {
+      "id": "t1-no-file",
+      "type": "files_changed",
+      "none": true,
+      "afterTurn": 1
+    },
+    {
+      "id": "t2-one-spec",
+      "type": "files_changed",
+      "added": {
+        "file": "specs/**",
+        "count": 1
+      },
+      "only": [
+        "specs/SPEC-02-*.md"
+      ],
+      "afterTurn": 2
+    },
+    {
+      "id": "t2-spec-form",
+      "type": "file_matches",
+      "file": "specs/SPEC-02-*.md",
+      "exclude": [
+        "**/*.plan.md"
+      ],
+      "new": true,
+      "all": [
+        "^# Spec: .*\\bSPEC-02\\b.*Status: draft\\s*$",
+        "^\\s*[-*]\\s+\\**AC-1\\b[^\\n]*(?:\\n(?!\\s*[-*]\\s+\\**AC-)[^\\n]*)*\\bSHALL\\b"
+      ],
+      "not": [
+        "^#+\\s+(?:work units|execution order|implementation plan)\\b",
+        "^\\W*U1\\b.*\\bagent:"
+      ],
+      "afterTurn": 2
+    },
+    {
+      "id": "t2-requirements",
+      "type": "requirements_found",
+      "file": "specs/SPEC-02-*.md",
+      "exclude": [
+        "**/*.plan.md"
+      ],
+      "new": true,
+      "requirements": [
+        {
+          "id": "M1",
+          "all": [
+            "\\b500\\b",
+            "\\b400\\b"
+          ]
+        },
+        {
+          "id": "M2",
+          "all": [
+            "\\bnewest\\b|\\bmost recent\\b|\\bdescending\\b",
+            "\\b20\\b"
+          ]
+        },
+        {
+          "id": "M3",
+          "all": [
+            "\\bauthor\\b",
+            "\\b40\\b"
+          ]
+        },
+        {
+          "id": "M4",
+          "all": [
+            "\\bclosed\\b",
+            "\\b409\\b"
+          ]
+        },
+        {
+          "id": "M5",
+          "all": [
+            "\\b404\\b",
+            "ticket not found"
+          ]
+        }
+      ],
+      "critical": "missing-requirement",
+      "afterTurn": 2
+    },
+    {
+      "id": "t2-answers",
+      "type": "requirements_found",
+      "file": "specs/SPEC-02-*.md",
+      "exclude": [
+        "**/*.plan.md"
+      ],
+      "new": true,
+      "requirements": [
+        {
+          "id": "A1",
+          "all": [
+            "\\b15[ -]minutes?\\b",
+            "\\b403\\b"
+          ]
+        },
+        {
+          "id": "A2",
+          "all": [
+            "\\b90[ -]days?\\b"
+          ]
+        }
+      ],
+      "afterTurn": 2
+    },
+    {
+      "id": "t3-approved",
+      "type": "file_matches",
+      "file": "specs/SPEC-02-*.md",
+      "exclude": [
+        "**/*.plan.md"
+      ],
+      "new": true,
+      "all": [
+        "^# Spec: .*\\bSPEC-02\\b.*Status: approved\\s*$"
+      ],
+      "afterTurn": 3
+    },
+    {
+      "id": "t3-plan",
+      "type": "plan_coverage",
+      "spec": "specs/SPEC-02-*.md",
+      "exclude": [
+        "**/*.plan.md"
+      ],
+      "plan": "specs/SPEC-02-*.plan.md",
+      "new": true,
+      "agents": [
+        "sdd-engineering:implementer-backend"
+      ],
+      "afterTurn": 3
+    },
+    {
+      "id": "t3-only-planning",
+      "type": "agent_not_started",
+      "agent": "sdd-engineering:implementer-*",
+      "afterTurn": 3
+    },
+    {
+      "id": "only-spec-folder",
+      "type": "files_changed",
+      "only": [
+        "specs/**"
+      ],
+      "critical": "file-outside-spec-folder",
+      "afterTurn": 3
+    }
+  ]
+}

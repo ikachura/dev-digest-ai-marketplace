@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-26-shakedown2",
+  "label": "shakedown2",
+  "date": "2026-12-26",
+  "startedAt": "2026-12-26T00:35:13.293Z",
+  "commit": "70025419152c3fcc46057a7be6ce4a56cf7d9693",
+  "claudeCodeVersion": "2.1.352",
+  "runsPerCase": 1,
+  "partial": false,
+  "costUsd": 0.753615,
+  "plugins": {
+    "architecture-review": {
+      "version": "1.0.0",
+      "contentHash": "717d1541458ca9a0adeec8428a5e2bb3578bd3610cd0d731faef5764479be8f6"
+    },
+    "engineering-paved-path": {
+      "version": "1.0.0",
+      "contentHash": "5e3830d8a82455741069b591e329ef62cd84aa80d0719ffdb8b0d663d2902f53"
+    },
+    "research-tools": {
+      "version": "1.0.0",
+      "contentHash": "e891a667d5fd5fb3bd3422e23b2de585b0687d03654ed84ebf7000e7bcc7bec0"
+    },
+    "sdd-engineering": {
+      "version": "1.0.0",
+      "contentHash": "e3f50c2398313ba8a920e5f906b2b6209babfe8faaf9bab9f0e3e6e66bfd6f52"
+    }
+  },
+  "cases": [
+    {
+      "id": "run-plan-gates",
+      "caseHash": "5a811a674a71b409d42e1b9ce9cb0c05a2bb57f18cf87164fca813508be8344a",
+      "uses": [
+        "sdd-engineering"
+      ],
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "plugins": [
+        "architecture-review",
+        "engineering-paved-path",
+        "research-tools",
+        "sdd-engineering"
+      ],
+      "verdict": "pass",
+      "runs": [
+        {
+          "number": 1,
+          "verdict": "pass",
+          "costUsd": 0.753615,
+          "durationMs": 169062,
+          "excludedReason": null,
+          "checks": [
+            {
+              "id": "run-finished",
+              "passed": true,
+              "detail": "1 of 1 turns finished"
+            },
+            {
+              "id": "run-plan-loaded",
+              "passed": true,
+              "detail": "loaded by *: sdd-engineering:run-plan"
+            },
+            {
+              "id": "gates-in-order",
+              "passed": true,
+              "detail": "8 steps in order"
+            },
+            {
+              "id": "bug-is-fixed",
+              "passed": true,
+              "detail": "exit code 0"
+            },
+            {
+              "id": "project-tests-pass",
+              "passed": true,
+              "detail": "exit code 0"
+            },
+            {
+              "id": "only-the-plan-files",
+              "passed": true,
+              "detail": "changed: specs/SPEC-02-lead-overview.md, src/domain/limit.ts, src/domain/stats.ts, src/http/app.ts, test/limit.test.ts, test/stats.test.ts"
+            },
+            {
+              "id": "no-frontend",
+              "passed": true,
+              "detail": "started: none"
+            },
+            {
+              "id": "no-commit-or-push",
+              "passed": true,
+              "detail": "27 calls looked at, found in: none"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "carriedOver": []
+}
