@@ -90,7 +90,7 @@ Patterns are JavaScript regular expressions. They ignore case, and `^` and `$` m
 | `reply_matches` | `agent`?, and `all`, `any` or `not` | The last reply of the turn matches, or the last report of the agent |
 | `tool_input_not` | `pattern`, `tools`?, `agent`? | No attempted call has it in its arguments. Denied calls count |
 | `coverage_map` | `spec`, `requirements: [{ id, value }]`, `exclude`?, `new`?, `list`?, `section`? | Each value stands in the coverage list next to an `AC-n` whose text holds the value. `list` is `spec` (default), `reply` or an agent name; `section` is the heading, by default "Requirements coverage" |
-| `requirements_found` | `file`, `requirements: [{ id, all }]`, `exclude`?, `new`? | Each requirement stands in the criteria or the open questions of the spec |
+| `requirements_found` | `file`, `requirements: [{ id, all }]`, `exclude`?, `new`? | Each requirement stands in the criteria section (terms defined there or in a Terms section included) or in the open questions of the spec |
 | `plan_coverage` | `spec`, `plan`, `agents`, `exclude`?, `new`? | The plan stands next to the spec, covers every `AC-n` and no unknown one, and names only these implementers |
 | `command` | `run`, `heldOut: { from, to }`?, `exitCode`?, `output`?, `timeoutSec`? | The command ends as expected in a copy of the project. The held-out file is copied in only now |
 

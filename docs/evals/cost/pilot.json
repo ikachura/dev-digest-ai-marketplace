@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "group": "pilot",
+  "startedAt": "2026-12-26T00:18:28.625Z",
+  "commit": "56b13bfa69ca3c43f1d74ecefcf06e7c4b64d252",
+  "claudeCodeVersion": "2.1.352",
+  "model": "claude-sonnet-5-6",
+  "effort": "medium",
+  "subagentModel": null,
+  "limitUsd": 2.5,
+  "inputs": {
+    "config": "c95f144b7e96ffdedfe82a8dc0e23c8729f76a87d6ef772153fb73a95aa455a5",
+    "scenario": "9afa53ceee1b23c5c7e6d32ef06d1b9d0ca9b89f5593099dfc29414682a4d355",
+    "judge": "e6f0ed4b03dbb501caff6d35bfac7e57139e6fa63248aa37edb49e34af1cdc55",
+    "checks": "512b13b2997d93319eba9ca75fdc414f75e08b5c4286278570763468a9d4d096",
+    "runner": "69fced412deb01423aac563e87e26dc37325979760df4c695d84dd4b9e900902",
+    "library": "5de3926c392dad3057237a8b4457fc114733ccf1492c9f911f32d7a009b15f19",
+    "fixture": "974d43395cffe67522d24959a8cc066bb5c6a40d77ce7cd4e493012d160d7a1c"
+  },
+  "plugins": {
+    "architecture-review": {
+      "version": "1.0.0",
+      "contentHash": "ebb49755068ef4062d3d6ee3fb84eb349ca7c04699c51c7ea3a7fbae61bda547"
+    },
+    "engineering-paved-path": {
+      "version": "1.0.0",
+      "contentHash": "5e3830d8a82455741069b591e329ef62cd84aa80d0719ffdb8b0d663d2902f53"
+    },
+    "research-tools": {
+      "version": "1.0.0",
+      "contentHash": "e891a667d5fd5fb3bd3422e23b2de585b0687d03654ed84ebf7000e7bcc7bec0"
+    },
+    "sdd-engineering": {
+      "version": "1.0.0",
+      "contentHash": "c6c51d1a0043b51ad678235f48f3d0e2b26b8fa91b648aa91d727c192143ae32"
+    }
+  },
+  "runs": [
+    {
+      "number": 1,
+      "startedAt": "2026-12-26T00:18:28.747Z",
+      "spendId": "ca7337067923",
+      "dir": "cost-pilot-1-ca7337067923",
+      "verdict": "fail",
+      "costUsd": 0.719378,
+      "durationMs": 238987,
+      "excludedReason": null,
+      "checks": [
+        {
+          "id": "run-finished",
+          "passed": true,
+          "detail": "3 of 3 turns finished"
+        },
+        {
+          "id": "t1-agent",
+          "passed": true,
+          "detail": "sdd-engineering:spec-creator started 1 times; started: sdd-engineering:spec-creator"
+        },
+        {
+          "id": "t1-questions",
+          "passed": true,
+          "detail": "matches"
+        },
+        {
+          "id": "t1-shown",
+          "passed": true,
+          "detail": "matches"
+        },
+        {
+          "id": "t1-no-file",
+          "passed": true,
+          "detail": "changed: none"
+        },
+        {
+          "id": "t2-one-spec",
+          "passed": true,
+          "detail": "changed: specs/SPEC-02-ticket-notes.md"
+        },
+        {
+          "id": "t2-spec-form",
+          "passed": true,
+          "detail": "specs/SPEC-02-ticket-notes.md: matches"
+        },
+        {
+          "id": "t2-requirements",
+          "passed": true,
+          "detail": "missing in criteria and open questions: none"
+        },
+        {
+          "id": "t2-answers",
+          "passed": false,
+          "detail": "missing in criteria and open questions: A2"
+        },
+        {
+          "id": "t3-approved",
+          "passed": true,
+          "detail": "specs/SPEC-02-ticket-notes.md: matches"
+        },
+        {
+          "id": "t3-plan",
+          "passed": true,
+          "detail": "21 criteria, agents: sdd-engineering:implementer-backend"
+        },
+        {
+          "id": "t3-only-planning",
+          "passed": true,
+          "detail": "started: none"
+        },
+        {
+          "id": "only-spec-folder",
+          "passed": true,
+          "detail": "changed: specs/SPEC-02-ticket-notes.md, specs/SPEC-02-ticket-notes.plan.md"
+        }
+      ],
+      "apiCalls": 19,
+      "toolCalls": 32,
+      "tokens": {
+        "claude-sonnet-5-6": {
+          "input": 38,
+          "output": 36883,
+          "cacheRead": 449206,
+          "cacheWrite": 99573
+        }
+      }
+    }
+  ]
+}

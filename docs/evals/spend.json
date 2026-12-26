@@ -7,7 +7,14 @@
       "label": "S1 preflight",
       "limitUsd": 0.05,
       "costUsd": 0.05
+    },
+    {
+      "id": "ca7337067923",
+      "date": "2026-12-26",
+      "label": "cost pilot: run 1",
+      "limitUsd": 2.5,
+      "costUsd": 0.719378
     }
   ],
-  "totalUsd": 0.05
+  "totalUsd": 0.769378
 }

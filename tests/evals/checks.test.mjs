@@ -167,6 +167,7 @@ describe('check types', () => {
   const wanted = (...all) => ({ file: S, requirements: [{ id: 'M1', all }] });
   both('requirements_found', [
     [true, 'in a criterion of two lines', wanted('500', 'characters'), oneTurn, [{}, { [S]: spec(AC) }]],
+    [true, 'in a term defined next to the criteria', wanted('90 days'), oneTurn, [{}, { [S]: spec(`- A note is **expired** at 90 days.\n${AC}`) }]],
     [true, 'in an open question', wanted('888'), oneTurn, [{}, { [S]: spec(AC, '\n[NEEDS CLARIFICATION: 888?]') }]],
     [false, 'only in the edge cases', wanted('777'), oneTurn, [{}, { [S]: spec(AC) }]],
   ]);

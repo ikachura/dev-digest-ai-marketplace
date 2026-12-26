@@ -239,7 +239,8 @@ const GRADERS = {
     const file = oneFile(scope, check);
     if (file.error) return { ...fail(file.error), noFile: true };
     const markers = file.text.match(/\[NEEDS CLARIFICATION:[^\]]*\]/g) ?? [];
-    const text = [...criteria(file.text).values(), section(file.text, 'NEEDS CLARIFICATION'), ...markers].join('\n');
+    // The whole section, not only the AC lines: a criterion may use a term that is defined next to it.
+    const text = [section(file.text, '^acceptance criteria'), section(file.text, '^terms'), section(file.text, 'NEEDS CLARIFICATION'), ...markers].join('\n');
     const missing = check.requirements.filter((item) => !item.all.every((pattern) => regex(pattern).test(text))).map((item) => item.id);
     return verdict(missing.length === 0, `missing in criteria and open questions: ${names(missing)}`);
   },
