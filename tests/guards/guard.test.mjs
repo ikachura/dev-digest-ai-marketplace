@@ -104,7 +104,9 @@ test("a crash or an unexpected exit code of the check blocks a guarded call only
     const script = guard.tool === "Bash" ? "readonly-bash.mjs" : "spec-write.mjs";
     for (const crash of ['throw new Error("boom");', "process.exit(1);", "process.exit(0", "process.kill(process.pid);"]) {
       const root = install(guard.plugin, (edit) => edit(script, () => crash));
-      blocks(guard, start(guard, inputOf(guard), { root }), /the check itself failed/);
+      const result = start(guard, inputOf(guard), { root });
+      // dash, the `sh` of Ubuntu, reports a killed child in a line of its own.
+      blocks(guard, { ...result, err: result.err.replace(/^Terminated\n/, "") }, /the check itself failed/);
       passes(start(guard, inputOf({ ...guard, agent: undefined }), { root }));
     }
   }
