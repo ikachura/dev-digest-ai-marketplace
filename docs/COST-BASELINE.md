@@ -2,7 +2,7 @@
 
 What one successful run of the workflow costs, before and after one optimization.
 
-**No results yet.** The tables below are filled from recorded runs. All costs are Claude Code's own estimate in USD, subagents included; they are not a bill.
+**Result: no saving was shown, so the optimization was taken back.** The tables below come from recorded runs. All costs are Claude Code's own estimate in USD, subagents included; they are not a bill.
 
 ## Method
 
@@ -14,7 +14,7 @@ What one successful run of the workflow costs, before and after one optimization
 
 The run ends with a saved spec and a saved plan.
 
-**Groups.** 5 runs before the optimization (`baseline`) and 5 after it (`optimized`). Both use the same models, effort, Claude Code version, request, starting state, answers and quality checks, fixed before the first counted run. Planned: Claude Code 2.1.352, Sonnet 5.6 at effort medium. The values really used are in `scripts/evals/cost-config.json`.
+**Groups.** 5 runs before the optimization (`baseline`) and 5 after it (`optimized`). Both use the same models, effort, Claude Code version, request, starting state, answers and quality checks, fixed before the first counted run. Claude Code 2.1.352, Sonnet 5.6 at effort medium; the settings are in `scripts/evals/cost-config.json`.
 
 **The one optimization.** Instructions repeated between agent prompts and skills are removed, and details move to skill references that are loaded when needed. No other change.
 
@@ -25,7 +25,7 @@ The run ends with a saved spec and a saved plan.
 - Turn 3: the spec is approved, the plan is next to it and covers every criterion, names no unknown one and uses only `implementer-backend`.
 - Nothing outside `specs/` changed.
 
-**Critical errors:** a requirement missing from criteria and open questions; the plan adds a requirement; an invented answer or approval; a changed file outside the spec folder. A fixed model prompt proposes added requirements and invented answers; a person confirms each against the files.
+**Critical errors:** a requirement missing from criteria and open questions; the plan adds a requirement; an invented answer or approval; a changed file outside the spec folder. A fixed model prompt proposes added requirements and invented answers; each is then confirmed or rejected by reading the files. In this experiment Claude Code (Opus 5.6) did that reading, not a person; the reasons are in `docs/evals/cost/*.json`, the rule is in [docs/evals](evals/README.md#cost-experiment).
 
 **Numbers.**
 
@@ -104,10 +104,19 @@ Tokens that each plugin adds to every session, as Claude Code reports them.
 
 | Plugin | Before | After |
 |---|---|---|
-| `engineering-paved-path` | | |
-| `research-tools` | | |
-| `architecture-review` | | |
-| `sdd-engineering` | | |
+| `engineering-paved-path` | 1,437 | 1,437 |
+| `research-tools` | 98 | 98 |
+| `architecture-review` | 181 | 181 |
+| `sdd-engineering` | 1,513 | 1,513 |
+
+The optimization changed only the text an agent loads when it starts: `implementation-planner` 7.4k to 6.8k tokens, `spec-creator` 3.9k to 3.5k. "After" is the measured version, which was not released.
+
+## What we learned
+
+- **The prompt text is a small part of the bill.** It got 8 to 10% shorter, and no saving was visible.
+- **Extra rounds of questions cost more than long prompts.** In runs 2 and 5 of the second group the planner sent open points back to the spec. These runs needed 31 and 27 API calls, the other eight 18 to 20. Run 2 was the most expensive of all.
+- **Run 5 of the second group failed for a careful reason.** The spec had changed after the user approved it, so the session stopped and asked for a new approval instead of saving a plan.
+- **Limits:** 5 runs per group are few. Both groups differ by one successful run, and chance alone can explain that. The result does not prove that the shorter text is worse.
 
 ## One full workflow in a new project
 
@@ -121,4 +130,5 @@ The full workflow was not measured yet.
 
 ## Not run, and changes after the experiment
 
-Nothing recorded yet. Listed here: runs skipped because of the budget, and text changes of the plugins made after the comparison.
+- **Pilot:** one run before the baseline, $0.72, not counted. It failed one check that was too narrow; the check was corrected before the baseline.
+- **Text changes after the comparison:** none. The released text of 1.0.0 is the text of the baseline.
