@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 — Unreleased
+## 1.0.0 — 2026-12-26
 
 First version, extracted from the agent workflow of a course project and made independent of it.
 
