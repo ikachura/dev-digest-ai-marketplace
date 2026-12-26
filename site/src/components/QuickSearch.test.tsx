@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import MiniSearch from "minisearch";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App.tsx";
 import { strings } from "../strings.ts";
@@ -68,6 +69,15 @@ describe("QuickSearch", () => {
     expect(screen.getByRole("dialog")).toBeTruthy();
   });
 
+  it("prepares the search index before the first opening", async () => {
+    const prepared = vi.spyOn(MiniSearch.prototype, "addAll");
+    await openSite();
+    await waitFor(() => expect(prepared).toHaveBeenCalledTimes(1));
+    await userEvent.keyboard("{Control>}k{/Control}");
+    expect(options()).toHaveLength(8);
+    expect(prepared).toHaveBeenCalledTimes(1);
+  });
+
   it("links to all results with the query", async () => {
     await openSite();
     await userEvent.keyboard("{Control>}k{/Control}");
@@ -92,9 +102,24 @@ describe("QuickSearch", () => {
     await openSite();
     await userEvent.keyboard("{Control>}k{/Control}");
     await userEvent.type(input(), "zzzzzz{Enter}");
-    expect(screen.getByText(strings.quickSearch.nothingFound("zzzzzz"))).toBeTruthy();
+    expect(screen.getByText(strings.search.nothingFound("zzzzzz"))).toBeTruthy();
     expect(input().getAttribute("aria-expanded")).toBe("false");
     expect(window.location.hash).toBe("#/getting-started");
+
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByRole("heading", { name: strings.search.nothingFoundTitle })).toBeTruthy();
+    expect(dialog.queryByRole("link", { name: strings.quickSearch.allResults })).toBeNull();
+    await userEvent.click(dialog.getByRole("button", { name: strings.search.clearQuery }));
+    expect(document.activeElement).toBe(input());
+    expect(options()).toHaveLength(8);
+  });
+
+  it("says that the catalog is empty, with the same action as the screens", async () => {
+    await openSite("#/getting-started", makeSiteFiles([], []));
+    await userEvent.keyboard("{Control>}k{/Control}");
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByRole("heading", { name: strings.empty.title })).toBeTruthy();
+    expect(dialog.getByRole("link", { name: new RegExp(strings.empty.action) }).getAttribute("href")).toBe(strings.links.contributing);
   });
 
   it("shows no count while loading, and the error with Retry", async () => {

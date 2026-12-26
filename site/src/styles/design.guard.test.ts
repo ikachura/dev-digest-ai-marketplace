@@ -149,6 +149,7 @@ describe.each(["dark", "light"] as const)("%s theme contrast", (theme) => {
 
   it("text has at least 4.5:1", () => expect(tooLow(TEXT, 4.5)).toEqual([]));
   it("field edges, icons, focus and scroll thumb have at least 3:1", () => expect(tooLow(SHAPES, 3)).toEqual([]));
+  it("has one raised surface for cards and windows", () => expect(t["--aui-overlay"]).toBe(t["--aui-surface"]));
   it("defines every colour of the other theme", () => {
     expect(Object.keys(t).sort()).toEqual(Object.keys(tokens(theme === "dark" ? "light" : "dark")).sort());
   });

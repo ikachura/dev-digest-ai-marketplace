@@ -121,7 +121,7 @@ const css = /* css */ `
 }
 .ui-segc__opt[aria-checked="true"] { color: var(--aui-ink); }
 .ui-segc__opt[aria-checked="false"]:hover { background: var(--site-hover); color: var(--aui-ink); }
-.ui-segc__opt:active { background: var(--site-press); }
+.ui-segc__opt[aria-checked]:active { background: var(--site-press); }
 .ui-segc__opt:focus-visible { outline: 2px solid var(--aui-focus); outline-offset: 2px; }
 .ui-segc__icon { display: grid; flex: none; place-items: center; width: 16px; height: 16px; }
 .ui-segc__icon svg { display: block; width: 100%; height: 100%; }

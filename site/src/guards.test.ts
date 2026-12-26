@@ -145,6 +145,21 @@ describe("sources", () => {
   });
 });
 
+describe("empty, not found and error states", () => {
+  it.each([
+    ["empty catalog", strings.empty.text],
+    ["nothing found", strings.search.nothingFound("query")],
+    ["nothing found with filters", strings.search.nothingFound("")],
+    ["no releases", strings.whatsNew.emptyText],
+    ["not found", strings.notFound.text],
+    ["load error", strings.problem.errorText],
+    ["updated", strings.problem.updatedText],
+    ["text not loaded", strings.entry.textError],
+  ])("%s: the text is one sentence", (_, text) => {
+    expect(text).toMatch(/^[^.!?]+\.$/);
+  });
+});
+
 describe("index.html", () => {
   const page = new DOMParser().parseFromString(readFileSync(join(SITE, "index.html"), "utf8"), "text/html");
 

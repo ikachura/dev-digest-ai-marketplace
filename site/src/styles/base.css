@@ -7,6 +7,8 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
+/* Space for the focus outline of an element at the lower edge of the window */
+html { scroll-padding-bottom: 16px; }
 /* From 640 px the top bar may be sticky; focused and linked elements stay clear of it. */
 @media (min-width: 640px) {
   html { scroll-padding-top: calc(var(--site-bar-height) + 16px); }

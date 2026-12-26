@@ -72,9 +72,11 @@ function Facts({ catalog, plugin }: { catalog: Catalog; plugin: PluginEntry }) {
             label: text.lastEval,
             value: lastEval ? (
               <>
-                {text.lastEvalValue(lastEval.date, lastEval.pluginVersion)}
+                <VersionText text={text.lastEvalValue(lastEval.date, lastEval.pluginVersion)} version={lastEval.pluginVersion} />
                 {lastEval.pluginVersion !== plugin.version && (
-                  <span className="facts__warning">{text.evalOutdated(plugin.version)}</span>
+                  <span className="facts__warning">
+                    <VersionText text={text.evalOutdated(plugin.version)} version={plugin.version} />
+                  </span>
                 )}
               </>
             ) : (
@@ -131,6 +133,18 @@ function Facts({ catalog, plugin }: { catalog: Catalog; plugin: PluginEntry }) {
       <ExternalLink className="action-link" href={sourceUrl(catalog.index, plugin.path, "tree")}>
         {strings.entry.viewDirectory}
       </ExternalLink>
+    </>
+  );
+}
+
+/** A sentence with the version in it in monospace, like every other version. */
+function VersionText({ text: sentence, version }: { text: string; version: string }) {
+  const start = sentence.lastIndexOf(version);
+  return (
+    <>
+      {sentence.slice(0, start)}
+      <span className="mono">{version}</span>
+      {sentence.slice(start + version.length)}
     </>
   );
 }
