@@ -108,7 +108,8 @@ describe("a complete plugin", () => {
 
   it("marks a version without a release tag", async () => {
     await open(makePlugin({ tagged: false }));
-    expect(screen.getByText(strings.common.notTaggedYet)).toBeTruthy();
+    // In the header and next to the version of the last eval
+    expect(screen.getAllByText(strings.common.notTaggedYet)).toHaveLength(2);
   });
 
   it("copies exactly the install command", async () => {
@@ -147,6 +148,16 @@ describe("a minimal plugin", () => {
 });
 
 describe("eval and deprecation", () => {
+  it("marks a version without a release tag in the eval facts too", async () => {
+    await open(makePlugin({ version: "1.1.0", tagged: false, lastEval: { date: "2026-01-31", pluginVersion: "1.1.0" } }));
+    expect(fact(strings.plugin.lastEval)).toBe("2026-01-31, on version 1.1.0 Not tagged yet");
+  });
+
+  it("marks the current version in the sentence about a missing eval", async () => {
+    await open(makePlugin({ version: "1.1.0", tagged: false, lastEval: { date: "2026-01-31", pluginVersion: "1.0.0" } }));
+    expect(fact(strings.plugin.lastEval)).toMatch(/1\.0\.0The current version 1\.1\.0 has no recorded eval\. Not tagged yet$/);
+  });
+
   it("says that the current version has no recorded eval", async () => {
     await open(makePlugin({ version: "1.1.0", lastEval: { date: "2026-01-31", pluginVersion: "1.0.0" } }));
     expect(fact(strings.plugin.lastEval)).toBe(
