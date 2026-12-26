@@ -1,5 +1,13 @@
 {
   "limitUsd": 40,
-  "entries": [],
-  "totalUsd": 0
+  "entries": [
+    {
+      "id": "f43744a6a6e6",
+      "date": "2026-12-26",
+      "label": "S1 preflight",
+      "limitUsd": 0.05,
+      "costUsd": 0.05
+    }
+  ],
+  "totalUsd": 0.05
 }
