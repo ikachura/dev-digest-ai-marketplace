@@ -1,0 +1,16 @@
+{
+  "description": "Keeps architecture-reviewer read-only. Every other caller passes unchanged.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.sh\" readonly-bash.mjs arch architecture-review:architecture-reviewer"
+          }
+        ]
+      }
+    ]
+  }
+}
