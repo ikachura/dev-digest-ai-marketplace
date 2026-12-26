@@ -72,10 +72,10 @@ function Facts({ catalog, plugin }: { catalog: Catalog; plugin: PluginEntry }) {
             label: text.lastEval,
             value: lastEval ? (
               <>
-                <VersionText text={text.lastEvalValue(lastEval.date, lastEval.pluginVersion)} version={lastEval.pluginVersion} />
+                <VersionText text={text.lastEvalValue(lastEval.date, lastEval.pluginVersion)} version={lastEval.pluginVersion} tagged={isTagged(catalog, plugin, lastEval.pluginVersion)} />
                 {lastEval.pluginVersion !== plugin.version && (
                   <span className="facts__warning">
-                    <VersionText text={text.evalOutdated(plugin.version)} version={plugin.version} />
+                    <VersionText text={text.evalOutdated(plugin.version)} version={plugin.version} tagged={plugin.tagged} />
                   </span>
                 )}
               </>
@@ -137,14 +137,28 @@ function Facts({ catalog, plugin }: { catalog: Catalog; plugin: PluginEntry }) {
   );
 }
 
-/** A sentence with the version in it in monospace, like every other version. */
-function VersionText({ text: sentence, version }: { text: string; version: string }) {
+/** Another version than the current one is known only from the changelog. */
+function isTagged(catalog: Catalog, plugin: PluginEntry, version: string): boolean {
+  if (version === plugin.version) return plugin.tagged;
+  return catalog.releases.items.find((item) => item.plugin === plugin.name && item.version === version)?.tagged ?? true;
+}
+
+/** A sentence with the version in it in monospace and with its tag mark, like every other version. */
+function VersionText({ text: sentence, version, tagged }: { text: string; version: string; tagged: boolean }) {
   const start = sentence.lastIndexOf(version);
   return (
     <>
       {sentence.slice(0, start)}
       <span className="mono">{version}</span>
       {sentence.slice(start + version.length)}
+      {!tagged && (
+        <>
+          {" "}
+          <Badge tone="warning" dot>
+            {strings.common.notTaggedYet}
+          </Badge>
+        </>
+      )}
     </>
   );
 }
