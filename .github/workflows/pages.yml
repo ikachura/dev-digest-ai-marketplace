@@ -1,0 +1,75 @@
+# Publishes the catalog site to GitHub Pages, always from the newest commit of main.
+#
+# The Pages environment accepts only runs of main. A run started by a tag, or by hand on another ref, therefore only asks
+# for a new run on main. GitHub takes this file from the commit of the event, so a tagged commit must contain it.
+# GitHub sends no event when more than three tags are pushed at once: push release tags one by one.
+name: pages
+
+on:
+  push:
+    branches: [main]
+    tags: ["*--v*"]
+  workflow_dispatch:
+
+permissions: {}
+
+# Build and deploy of main run one at a time. A waiting run is replaced by a newer one, and every run reads the newest
+# commit and all tags when it starts, so the last run always publishes the newest state.
+# If a deploy failed, use "Re-run all jobs" or "Run workflow". "Re-run failed jobs" would publish the old artifact again.
+concurrency:
+  group: ${{ github.ref == 'refs/heads/main' && 'pages' || format('pages-request-{0}', github.ref) }}
+  cancel-in-progress: false
+
+jobs:
+  request:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Ask for a run on main
+        run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main # not the commit of the event: a newer one may exist
+          fetch-depth: 0 # the index needs all release tags
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Build the index
+        run: node scripts/build-index.mjs
+      - name: Install
+        run: npm ci
+        working-directory: site
+      - name: Build the site
+        run: npm run build
+        working-directory: site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

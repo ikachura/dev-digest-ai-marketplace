@@ -1,0 +1,9 @@
+.search { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.search__filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.search__count { min-height: 24px; color: var(--aui-muted); font-size: var(--site-text-sm); line-height: 24px; font-variant-numeric: tabular-nums; }
+.search__more { display: flex; justify-content: center; margin-top: 32px; }
+
+/* The height of the closed filter menu: its groups stand in one, two or more columns */
+.search__filters-shape { height: 257px; }
+@media (min-width: 640px) { .search__filters-shape { height: 135px; } }
+@media (min-width: 1024px) { .search__filters-shape { height: 97px; } }

@@ -1,0 +1,154 @@
+/* Shared page styles. Colours come from theme.css only. */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scrollbar-gutter: stable;
+  background: var(--site-page);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+/* From 640 px the top bar may be sticky; focused and linked elements stay clear of it. */
+@media (min-width: 640px) {
+  html { scroll-padding-top: calc(var(--site-bar-height) + 16px); }
+}
+
+body {
+  min-width: 0;
+  margin: 0;
+  background: var(--site-page);
+  color: var(--aui-ink);
+  font-family: var(--aui-font);
+  font-size: var(--site-text-md);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 { margin: 0; color: var(--aui-ink); font-weight: 600; text-wrap: balance; }
+h1 { font-size: var(--site-text-h1); line-height: 1.12; font-weight: 650; letter-spacing: -0.028em; }
+h2 { font-size: var(--site-text-xl); line-height: 1.3; letter-spacing: -0.015em; }
+h3 { font-size: var(--site-text-lg); line-height: 1.4; letter-spacing: -0.008em; }
+h4, h5, h6 { font-size: var(--site-text-md); line-height: 1.5; }
+p, ul, ol, dl, dd, figure, pre { margin: 0; }
+img, svg { max-width: 100%; }
+
+a { color: var(--site-accent); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { color: var(--site-accent-hover); text-decoration-thickness: 2px; }
+a:active { color: var(--site-accent-press); }
+
+code, kbd, samp, pre, .mono { font-family: var(--aui-font-mono); }
+code, samp, .mono { font-size: 0.9em; }
+mark { padding: 0 1px; border-radius: 3px; background: var(--site-mark); color: var(--site-mark-ink); }
+
+/* One focus style for everything that has no own one; :where() lets any component replace it, whatever the file order */
+:where(:focus-visible) { outline: 2px solid var(--aui-focus); outline-offset: 2px; border-radius: 4px; }
+
+/* ---------- Layout helpers ---------- */
+
+/* The page content: at most 1200 px, with space at the sides */
+.content { width: 100%; max-width: calc(var(--site-content) + 2 * var(--site-gutter)); margin-inline: auto; padding-inline: var(--site-gutter); }
+/* A block of running text: at most 80 characters a line */
+.measure { max-width: var(--site-measure); }
+.lead { max-width: var(--site-measure); color: var(--aui-muted); font-size: var(--site-text-lg); line-height: 1.55; }
+.muted { color: var(--aui-muted); }
+
+/* Cards: one column, two from 640 px, three from 1024 px; equal heights in a row */
+.card-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.card-grid > * { height: 100%; }
+@media (min-width: 640px) { .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
+
+/* A link outside running text: a target of at least 24 px, 44 px in a narrow window */
+.action-link { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; }
+@media (max-width: 639.98px) { .action-link { min-height: 44px; } }
+
+/* Read by screen readers, not drawn */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Rendered Markdown ---------- */
+
+.prose { min-width: 0; line-height: 1.7; }
+.prose > * { max-width: var(--site-measure); }
+.prose > :is(h2, h3, h4, h5, h6) { max-width: 34rem; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose :is(p, ul, ol, dl, blockquote, pre, table, .table-scroll) { margin-block: 0 1.1em; }
+.prose h2 { margin: 2em 0 0.7em; padding-bottom: 0.35em; border-bottom: 1px solid var(--aui-border); font-size: var(--site-text-xl); }
+.prose h3 { margin: 1.8em 0 0.6em; font-size: var(--site-text-lg); }
+.prose :is(h4, h5, h6) { margin: 1.6em 0 0.5em; font-size: var(--site-text-md); }
+.prose :is(h5, h6) { color: var(--aui-muted); }
+.prose :is(ul, ol) { padding-inline-start: 1.5em; }
+.prose li { margin-block: 0.3em; }
+.prose li > :is(ul, ol) { margin-block: 0.3em; }
+.prose li::marker { color: var(--aui-placeholder); }
+.prose strong { font-weight: 600; }
+.prose hr { height: 1px; margin: 2em 0; border: 0; background: var(--aui-border); }
+.prose blockquote { margin-inline: 0; padding: 0.1em 0 0.1em 1.1em; border-inline-start: 3px solid var(--aui-border); color: var(--aui-muted); }
+.prose blockquote > :last-child { margin-bottom: 0; }
+.prose :not(pre) > code { padding: 0.15em 0.4em; border-radius: 5px; background: var(--aui-subtle); box-shadow: inset 0 0 0 1px var(--aui-border); overflow-wrap: anywhere; }
+/* Code and tables scroll inside themselves and may use the full width of the column */
+.prose > :is(pre, table, .table-scroll) { max-width: 100%; }
+.prose pre {
+  padding: 14px 16px;
+  overflow-x: auto;
+  border-radius: var(--aui-radius);
+  background: var(--aui-surface);
+  box-shadow: inset 0 0 0 1px var(--aui-border);
+  font-size: var(--site-text-sm);
+  line-height: 1.6;
+  overflow-wrap: normal;
+  scrollbar-width: thin;
+  scrollbar-color: var(--site-thumb) transparent;
+}
+.prose pre code { font-size: inherit; }
+.prose table { display: block; width: max-content; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.5; scrollbar-width: thin; scrollbar-color: var(--site-thumb) transparent; }
+.prose .table-scroll { overflow-x: auto; }
+.prose .table-scroll > table { display: table; max-width: none; margin: 0; overflow: visible; }
+.prose :is(th, td) { min-width: 7em; padding: 8px 14px; border: 1px solid var(--aui-border); text-align: start; vertical-align: top; }
+/* The alignment written in a Markdown table */
+.prose :is(th, td)[align="center"] { text-align: center; }
+.prose :is(th, td)[align="right"] { text-align: end; }
+.prose th { background: var(--aui-subtle); font-weight: 600; }
+.prose :is(pre, table, .table-scroll):focus-visible { outline-offset: -2px; }
+
+/* ---------- CopyCommand and VersionMark ---------- */
+
+.copy-command { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+/* The hidden second label keeps the width, so nothing moves when the text changes to "Copied" */
+.copy-command__label { display: inline-grid; justify-items: center; }
+.copy-command__label::after { content: attr(data-other); content: attr(data-other) / ""; height: 0; overflow: hidden; visibility: hidden; }
+.copy-command[data-failed] { width: 100%; }
+.copy-command__fallback { display: grid; gap: 6px; flex: 1 1 100%; min-width: 0; color: var(--aui-ink); font-size: var(--site-text-sm); line-height: 1.5; text-align: start; }
+.copy-command__text {
+  display: block;
+  padding: 8px 10px;
+  overflow-x: auto;
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-subtle);
+  box-shadow: inset 0 0 0 1px var(--aui-border-strong);
+  font-size: var(--site-text-sm);
+  white-space: pre;
+  cursor: text;
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+.version-mark { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.version-mark__version { font-family: var(--aui-font-mono); font-size: var(--site-text-sm); line-height: 22px; font-variant-numeric: tabular-nums; }
+
+/* ---------- Reduced motion: changes are shown at once ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
