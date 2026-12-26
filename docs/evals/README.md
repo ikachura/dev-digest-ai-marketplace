@@ -112,7 +112,14 @@ Only a network, service or usage-limit failure makes a run not count. A run that
 
 The first counted run freezes the configuration, the scenario, the fixture, the checks, the judge prompt and the runner. The second group may differ from the baseline only in `plugins/sdd-engineering/agents/` and `plugins/sdd-engineering/skills/`. The runner refuses anything else.
 
-A run is successful when all checks pass and there is no critical error. There are four kinds: `missing-requirement` and `file-outside-spec-folder` are found by the checks, `added-requirement` and `invented-answer` by the judge and confirmed by a person. Each kind counts once per run.
+A run is successful when all checks pass and there is no critical error. There are four kinds: `missing-requirement` and `file-outside-spec-folder` are found by the checks, `added-requirement` and `invented-answer` by the judge, and each of its findings is confirmed or rejected by reading the files. Each kind counts once per run.
+
+The rule for that reading, written down after the baseline and before the second group, and the same for both:
+
+- **Rejected:** the planner asked about the point and showed its recommendation, because message 3 chooses the recommended option for everything it asks; or the point is only the wording or the technical form of something a criterion requires.
+- **Confirmed:** visible behaviour that is in no criterion and was not asked, even if the user was told about it afterwards; or an answer the user never gave, in words or through message 3.
+
+In the first experiment Claude Code (Opus 5.6) did this reading, not a person. The reasons are in the group files in `docs/evals/cost/`.
 
 `report` needs these lines in `docs/COST-BASELINE.md`:
 

@@ -63,7 +63,77 @@
       "label": "case shakedown2: run-plan-gates #1",
       "limitUsd": 2.5,
       "costUsd": 0.753615
+    },
+    {
+      "id": "ceb47ca67a54",
+      "date": "2026-12-26",
+      "label": "cost baseline: run 1",
+      "limitUsd": 2,
+      "costUsd": 0.815859
+    },
+    {
+      "id": "06a69522fafc",
+      "date": "2026-12-26",
+      "label": "cost baseline: run 2",
+      "limitUsd": 2,
+      "costUsd": 0.701188
+    },
+    {
+      "id": "72bdc3e8d737",
+      "date": "2026-12-26",
+      "label": "cost baseline: run 3",
+      "limitUsd": 2,
+      "costUsd": 0.721201
+    },
+    {
+      "id": "4ee621b4b287",
+      "date": "2026-12-26",
+      "label": "cost baseline: run 4",
+      "limitUsd": 2,
+      "costUsd": 0.691004
+    },
+    {
+      "id": "076faddef2af",
+      "date": "2026-12-26",
+      "label": "cost baseline: run 5",
+      "limitUsd": 2,
+      "costUsd": 0.663632
+    },
+    {
+      "id": "2cc446a98788",
+      "date": "2026-12-26",
+      "label": "judge baseline: run 1",
+      "limitUsd": 0.1,
+      "costUsd": 0.06039
+    },
+    {
+      "id": "6712b1629816",
+      "date": "2026-12-26",
+      "label": "judge baseline: run 2",
+      "limitUsd": 0.1,
+      "costUsd": 0.051284
+    },
+    {
+      "id": "2d1e6ea75e3e",
+      "date": "2026-12-26",
+      "label": "judge baseline: run 3",
+      "limitUsd": 0.1,
+      "costUsd": 0.051242
+    },
+    {
+      "id": "4281b9fd5dfc",
+      "date": "2026-12-26",
+      "label": "judge baseline: run 4",
+      "limitUsd": 0.1,
+      "costUsd": 0.04951
+    },
+    {
+      "id": "2be889653e9c",
+      "date": "2026-12-26",
+      "label": "judge baseline: run 5",
+      "limitUsd": 0.1,
+      "costUsd": 0.047854
     }
   ],
-  "totalUsd": 3.389443
+  "totalUsd": 7.242607
 }
