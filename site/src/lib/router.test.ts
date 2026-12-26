@@ -99,14 +99,18 @@ describe("search state", () => {
     expect(window.location.hash).toBe("#/plugin/beta");
   });
 
-  it("keeps the newest state when the browser refuses to store it, and stores it later", () => {
+  // Safari throws after too many calls; Chrome logs a warning and does nothing.
+  it.each([
+    ["throws", () => {
+      throw new DOMException("Too many calls", "SecurityError");
+    }],
+    ["silently ignores the call", () => {}],
+  ])("keeps the newest state when the browser %s, and stores it later", (_name, refuse) => {
     vi.useFakeTimers();
     try {
       open("#/search");
       const { result } = renderHook(() => useSearch());
-      const replaceState = vi.spyOn(window.history, "replaceState").mockImplementation(() => {
-        throw new DOMException("Too many calls", "SecurityError");
-      });
+      const replaceState = vi.spyOn(window.history, "replaceState").mockImplementation(refuse);
       act(() => replaceSearch({ ...EMPTY, q: "rev" }));
       act(() => replaceSearch({ ...EMPTY, q: "review" }));
       expect(result.current.q).toBe("review");

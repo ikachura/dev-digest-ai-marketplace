@@ -161,6 +161,8 @@ export function replaceSearch(state: SearchState): void {
 function store(hash: string): void {
   try {
     window.history.replaceState(window.history.state, "", hash);
+    // Safari throws when there are too many calls; Chrome only logs a warning and ignores the call.
+    if (window.location.hash !== new URL(hash, window.location.href).hash) throw new Error("The address did not change");
     unsaved = null;
   } catch {
     unsaved = { hash, timer: window.setTimeout(() => store(hash), RETRY_MS) };

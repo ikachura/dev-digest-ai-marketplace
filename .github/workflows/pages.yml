@@ -15,6 +15,7 @@ permissions: {}
 
 # Build and deploy of main run one at a time. A waiting run is replaced by a newer one, and every run reads the newest
 # commit and all tags when it starts, so the last run always publishes the newest state.
+# If a deploy failed, use "Re-run all jobs" or "Run workflow". "Re-run failed jobs" would publish the old artifact again.
 concurrency:
   group: ${{ github.ref == 'refs/heads/main' && 'pages' || format('pages-request-{0}', github.ref) }}
   cancel-in-progress: false
@@ -39,12 +40,12 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main # not the commit of the event: a newer one may exist
           fetch-depth: 0 # the index needs all release tags
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - name: Build the index
@@ -55,7 +56,7 @@ jobs:
       - name: Build the site
         run: npm run build
         working-directory: site
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site/dist
 
@@ -71,4 +72,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
