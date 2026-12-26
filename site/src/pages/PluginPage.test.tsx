@@ -152,6 +152,10 @@ describe("eval and deprecation", () => {
     expect(fact(strings.plugin.lastEval)).toBe(
       "2026-01-31, on version 1.0.0The current version 1.1.0 has no recorded eval.",
     );
+    for (const version of ["1.0.0", "1.1.0"]) {
+      const inFacts = screen.getAllByText(version).filter((element) => element.closest("dd"));
+      expect(inFacts.map((element) => element.className)).toEqual(["mono"]);
+    }
   });
 
   const deprecated = (replacement: string | null) =>

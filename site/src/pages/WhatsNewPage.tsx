@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Markdown } from "../components/Markdown.tsx";
-import { Button } from "../components/ui/button.tsx";
+import { Button, ButtonLink } from "../components/ui/button.tsx";
 import { Card, CardContent, CardHeader } from "../components/ui/card.tsx";
 import { EmptyState } from "../components/ui/empty-state.tsx";
 import { Loading, Skeleton } from "../components/ui/skeleton.tsx";
@@ -37,7 +37,16 @@ export function WhatsNewPage({ catalog }: { catalog: Catalog | null }) {
 function ReleaseList({ catalog }: { catalog: Catalog }) {
   const [shown, setShown] = useState(PAGE);
   const { items } = catalog.releases;
-  if (!items.length) return <EmptyState titleAs="h2" title={text.empty} text={text.emptyText} />;
+  if (!items.length) {
+    return (
+      <EmptyState
+        titleAs="h2"
+        title={text.empty}
+        text={text.emptyText}
+        action={<ButtonLink href={href({ screen: "search" })}>{strings.common.openSearch}</ButtonLink>}
+      />
+    );
+  }
   return (
     <>
       <ol className="whats-new__list">

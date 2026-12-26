@@ -4,13 +4,14 @@ import { Icon } from "./Marks.tsx";
 import { Button, ButtonLink } from "./ui/button.tsx";
 import { EmptyState } from "./ui/empty-state.tsx";
 
-/** Stands in place of a page (or, with titleAs="h2", of a part) when the catalog failed to load or belongs to another build. */
-export function CatalogProblem({ state, titleAs = "h1" }: { state: CatalogProblemState; titleAs?: "h1" | "h2" }) {
+/** Stands in place of a page (or, with titleAs="h2" and bare, of the quick search results) when the catalog failed to load or belongs to another build. */
+export function CatalogProblem({ state, titleAs = "h1", bare }: { state: CatalogProblemState; titleAs?: "h1" | "h2"; bare?: boolean }) {
   const updated = state.status === "updated";
   return (
     <section role="alert">
       <EmptyState
         titleAs={titleAs}
+        bare={bare}
         icon={updated ? <UpdatedIcon /> : <ErrorIcon />}
         title={updated ? strings.problem.updatedTitle : strings.problem.errorTitle}
         text={updated ? strings.problem.updatedText : strings.problem.errorText}
@@ -25,10 +26,11 @@ export function CatalogProblem({ state, titleAs = "h1" }: { state: CatalogProble
 }
 
 /** Stands in place of the cards while no plugin is published. */
-export function EmptyCatalog() {
+export function EmptyCatalog({ bare }: { bare?: boolean }) {
   return (
     <EmptyState
       titleAs="h2"
+      bare={bare}
       title={strings.empty.title}
       text={strings.empty.text}
       action={

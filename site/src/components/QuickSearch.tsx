@@ -3,25 +3,37 @@ import { useCatalog, type Catalog } from "../lib/catalog.tsx";
 import { href, navigate, useRoute, type Route } from "../lib/router.ts";
 import { getSearch, type Filters, type Hit } from "../lib/search.ts";
 import { strings } from "../strings.ts";
-import { CatalogProblem } from "./CatalogProblem.tsx";
+import { CatalogProblem, EmptyCatalog } from "./CatalogProblem.tsx";
 import { entryRoute } from "./EntryCard.tsx";
 import { Highlight } from "./Highlight.tsx";
 import { ArrowIcon, SearchIcon, TypeIcon } from "./Marks.tsx";
 import { Badge } from "./ui/badge.tsx";
-import { ButtonLink } from "./ui/button.tsx";
+import { Button, ButtonLink } from "./ui/button.tsx";
 import { Dialog } from "./ui/dialog.tsx";
+import { EmptyState } from "./ui/empty-state.tsx";
 import { ScrollArea } from "./ui/scroll-area.tsx";
 import { Loading, Skeleton } from "./ui/skeleton.tsx";
 import { TextField } from "./ui/text-field.tsx";
 import "./QuickSearch.css";
 
 const MOST_ENTRIES = 8;
+/** After the screen is painted: with 500 entries the search index takes about 0.2 s to build. */
+const PREPARE_AFTER_MS = 100;
 const NO_FILTERS: Filters = { types: [], statuses: [], plugins: [], keywords: [] };
 
 /** The search window of Cmd+K and Ctrl+K. */
 export function QuickSearch({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [returnFocus, setReturnFocus] = useState(true);
   const route = useRoute();
+  const state = useCatalog();
+  const entries = state.status === "ready" ? state.catalog.index.entries : null;
+
+  // Builds the index ahead, so the first opening does not wait for it
+  useEffect(() => {
+    if (!entries) return;
+    const timer = window.setTimeout(() => getSearch(entries), PREPARE_AFTER_MS);
+    return () => window.clearTimeout(timer);
+  }, [entries]);
 
   const close = () => {
     setReturnFocus(true);
@@ -57,6 +69,7 @@ function Panel({ onOpened }: { onOpened: (target: Route) => void }) {
   const state = useCatalog();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
+  const field = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const listId = useId();
   const optionId = (index: number) => `${listId}-${index}`;
@@ -68,6 +81,11 @@ function Panel({ onOpened }: { onOpened: (target: Route) => void }) {
   useEffect(() => {
     list.current?.querySelector("[aria-selected=true]")?.scrollIntoView({ block: "nearest" });
   }, [selected, hits]);
+
+  const clear = () => {
+    setQuery("");
+    field.current?.focus();
+  };
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.nativeEvent.isComposing || shown.length === 0) return;
@@ -86,6 +104,7 @@ function Panel({ onOpened }: { onOpened: (target: Route) => void }) {
   return (
     <div className="quick-search">
       <TextField
+        ref={field}
         size="lg"
         role="combobox"
         aria-label={strings.quickSearch.label}
@@ -108,22 +127,27 @@ function Panel({ onOpened }: { onOpened: (target: Route) => void }) {
         {catalog ? strings.quickSearch.resultsCount(hits.length) : ""}
       </p>
       {state.status === "loading" && <LoadingRows />}
-      {(state.status === "error" || state.status === "updated") && <CatalogProblem state={state} titleAs="h2" />}
-      {catalog && (
+      {(state.status === "error" || state.status === "updated") && <CatalogProblem state={state} titleAs="h2" bare />}
+      {catalog?.index.entries.length === 0 && <EmptyCatalog bare />}
+      {catalog && catalog.index.entries.length > 0 && shown.length === 0 && (
+        <EmptyState
+          titleAs="h2"
+          bare
+          icon={<SearchIcon />}
+          title={strings.search.nothingFoundTitle}
+          text={strings.search.nothingFound(query.trim())}
+          action={<Button onClick={clear}>{strings.search.clearQuery}</Button>}
+        />
+      )}
+      {catalog && shown.length > 0 && (
         <>
-          {shown.length > 0 ? (
-            <ScrollArea className="quick-search__scroll" maxHeight="min(50vh, 432px)">
-              <div ref={list} id={listId} className="quick-search__list" role="listbox" aria-label={strings.quickSearch.results}>
-                {shown.map((hit, i) => (
-                  <Option key={hit.entry.id} id={optionId(i)} catalog={catalog} hit={hit} selected={i === selected} onOpened={onOpened} />
-                ))}
-              </div>
-            </ScrollArea>
-          ) : (
-            <p className="quick-search__nothing">
-              {query.trim() ? strings.quickSearch.nothingFound(query.trim()) : strings.empty.title}
-            </p>
-          )}
+          <ScrollArea className="quick-search__scroll" maxHeight="min(50vh, 432px)">
+            <div ref={list} id={listId} className="quick-search__list" role="listbox" aria-label={strings.quickSearch.results}>
+              {shown.map((hit, i) => (
+                <Option key={hit.entry.id} id={optionId(i)} catalog={catalog} hit={hit} selected={i === selected} onOpened={onOpened} />
+              ))}
+            </div>
+          </ScrollArea>
           <div className="quick-search__all">
             <ButtonLink
               variant="ghost"

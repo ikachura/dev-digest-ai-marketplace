@@ -59,5 +59,6 @@ describe("What's new", () => {
     await open([]);
     expect(screen.getByRole("heading", { level: 1, name: strings.whatsNew.title })).toBeTruthy();
     expect(screen.getByRole("heading", { level: 2, name: strings.whatsNew.empty })).toBeTruthy();
+    expect(screen.getByRole("link", { name: strings.common.openSearch }).getAttribute("href")).toBe("#/search");
   });
 });

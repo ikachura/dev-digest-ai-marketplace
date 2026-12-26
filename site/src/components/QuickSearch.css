@@ -28,7 +28,7 @@ a.quick-search__option:active { background: var(--site-press); color: var(--aui-
 .quick-search__plugin { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .quick-search__plugin::after { content: "·"; content: "·" / ""; margin-inline-start: 8px; }
 .quick-search__description { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.quick-search__nothing { padding: 28px 12px; color: var(--aui-muted); font-size: var(--site-text-md); line-height: 1.5; text-align: center; overflow-wrap: anywhere; }
+.quick-search .ui-estc { padding: 28px 12px 32px; }
 .quick-search__all { display: flex; justify-content: flex-end; margin: 0 -8px -8px; padding-top: 8px; border-top: 1px solid var(--aui-border); }
 
 @media (max-width: 639.98px) {

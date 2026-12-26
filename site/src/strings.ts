@@ -123,7 +123,6 @@ export const strings = {
     results: "Results",
     resultsCount: (value: number) => count(value, "result"),
     allResults: "All results",
-    nothingFound: (query: string) => `Nothing found for “${query}”.`,
     keysHint: "Use the arrow keys to move, Enter to open and Escape to close.",
   },
 
@@ -153,7 +152,7 @@ export const strings = {
     viewFile: "View the file on GitHub",
     documentation: "Documentation",
     textErrorTitle: "The text could not be loaded",
-    textError: "The other facts on this page are complete. Try to load the text again.",
+    textError: "Only the text is missing: the other facts on this page are complete.",
     deprecated: "This plugin is deprecated",
     replacement: "Replacement",
     noReplacement: "No replacement is named.",
@@ -282,7 +281,7 @@ export const strings = {
 
   empty: {
     title: "The catalog is empty",
-    text: "No plugin has been published yet. You can add the first one.",
+    text: "No plugin has been published yet, so you can add the first one.",
     action: "Read how to contribute",
   },
 
@@ -290,6 +289,6 @@ export const strings = {
     errorTitle: "The catalog could not be loaded",
     errorText: "Check your connection and try again.",
     updatedTitle: "The catalog was updated",
-    updatedText: "A new version of this site was published. Reload the page to see the current data.",
+    updatedText: "Reload the page to see the new version of this site.",
   },
 } as const;
