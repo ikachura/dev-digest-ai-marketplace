@@ -308,7 +308,21 @@
       "label": "suite 1.0.0: verifier-verdicts #1",
       "limitUsd": 0.8,
       "costUsd": 0.16901
+    },
+    {
+      "id": "65d9c7868b28",
+      "date": "2026-12-26",
+      "label": "telemetry 1.0.0",
+      "limitUsd": 0.1,
+      "costUsd": 0.1
+    },
+    {
+      "id": "a011c9dcb8f9",
+      "date": "2026-12-26",
+      "label": "live-checks: version evidence",
+      "limitUsd": 0.1,
+      "costUsd": 0.1
     }
   ],
-  "totalUsd": 13.948308
+  "totalUsd": 14.148308
 }

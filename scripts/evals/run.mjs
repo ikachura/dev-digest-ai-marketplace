@@ -10,7 +10,7 @@ import { parseArgs } from 'node:util';
 import { REPO_ROOT, readJson } from '../lib/plugins.mjs';
 import { findClaude, stopAll } from './lib/claude.mjs';
 import { cost, decide, judge, report } from './lib/cost.mjs';
-import { full, smoke, telemetry } from './lib/installed.mjs';
+import { full, session, smoke } from './lib/installed.mjs';
 import { LIMIT_USD, Ledger } from './lib/ledger.mjs';
 import { planBatch, printPlan, regrade, runBatch } from './lib/records.mjs';
 import { BudgetError, UsageError, sum } from './lib/util.mjs';
@@ -27,7 +27,7 @@ const USAGE = `Usage: npm run evals -- <command>
   smoke --installed <project> --label <label>
   scenario full --installed <project> [--limit <usd>] [--prompt-file <file>]
   scenario full --finish                                    free
-  telemetry --installed <project> --label <label>
+  session --installed <project> --label <label>
   spend [--add <label> --cost <usd>] [--reserve <label> --limit <usd>] [--settle <id> --cost <usd>]    free`;
 
 const text = { type: 'string' };
@@ -41,7 +41,7 @@ const COMMANDS = {
   report: {},
   smoke: { installed: text, label: text },
   scenario: { installed: text, limit: text, 'prompt-file': text, finish: flag },
-  telemetry: { installed: text, label: text },
+  session: { installed: text, label: text },
   spend: { add: text, reserve: text, settle: text, cost: text, limit: text },
 };
 /** Commands with free arguments, and how many. */
@@ -116,8 +116,8 @@ export async function main(argv, { root = REPO_ROOT, claude = null, log = consol
       const options = { installed: values.installed, promptFile: values['prompt-file'], limitUsd: values.limit ? numberOf(values.limit, 'limit') : undefined, finish: values.finish };
       return full(root, { ...(values.finish ? { ledger, log } : paid()), ...options });
     }
-    case 'telemetry':
-      return telemetry(root, { ...paid(), installed: values.installed, label: values.label });
+    case 'session':
+      return session(root, { ...paid(), installed: values.installed, label: values.label });
     default: {
       if (['add', 'reserve', 'settle'].filter((key) => values[key]).length > 1) throw new UsageError('use one of --add, --reserve, --settle');
       if (values.add) ledger.add(values.add, numberOf(values.cost, 'cost'));

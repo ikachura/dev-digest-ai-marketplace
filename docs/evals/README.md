@@ -23,7 +23,7 @@ All costs are estimates by Claude Code, not a bill.
 | `npm run evals -- report` | Fills the marked blocks of `docs/COST-BASELINE.md`. Free. |
 | `npm run evals -- smoke --installed <project> --label <label>` | Runs the smoke eval with the plugins that are installed in another project. |
 | `npm run evals -- scenario full --installed <project>` | Sends the next turn of the full workflow. `--prompt-file <file>` sends your own message instead, `--limit <usd>` sets the limit at the start, `--finish` grades and closes it. |
-| `npm run evals -- telemetry --installed <project> --label <label>` | Saves which plugin versions a new session loads. |
+| `npm run evals -- session --installed <project> --label <label>` | Saves which plugin versions a new session loads, from the first event of its trace. |
 | `npm run evals -- spend` | Shows the budget. |
 | `npm run evals -- spend --settle <id> --cost <usd>` | Enters the real cost of a run that was cut off. |
 | `npm run evals -- spend --add <label> --cost <usd>` | Enters money that was spent without the runner. |
@@ -41,7 +41,7 @@ Exit codes: 0 all passed, 1 a run or a check failed, 2 wrong usage or setup, 3 r
 | `docs/evals/spend.json` | Published ledger |
 | `docs/evals/records/<date>-<label>.json` | Results of a batch of cases, failed ones included |
 | `docs/evals/cost/<group>.json` | Runs of the cost experiment; `full.json` is the full workflow |
-| `docs/evals/smoke/`, `docs/evals/telemetry/` | Results from the demo project |
+| `docs/evals/smoke/`, `docs/evals/sessions/` | Results from the demo project |
 | `.eval-runs/` | Raw streams, the state of the project after each turn, the live ledger. Ignored by Git. Do not publish it. |
 
 Published files hold graded facts only. Home paths, addresses and session IDs are removed.

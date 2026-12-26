@@ -1,4 +1,4 @@
-// Runs with the plugins that are installed in another project: smoke eval, full workflow, telemetry evidence.
+// Runs with the plugins that are installed in another project: smoke eval, full workflow, which plugins a session loads.
 import { existsSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { contentHash, readJson } from '../../lib/plugins.mjs';
@@ -7,7 +7,7 @@ import { checkVersion, runEnv, runSession, runTurn, setupProblem, start, turnArg
 import { commandRunner, gradeRun, loadRun } from './grade.mjs';
 import { readGroup, readScenario, saveGroup } from './cost.mjs';
 import { readConfig, settle } from './records.mjs';
-import { replacedTurns } from './stream.mjs';
+import { parseRun, replacedTurns } from './stream.mjs';
 import { readTree } from './tree.mjs';
 import { UsageError, cleanCommit, exists, publishJson, round, today, writeJson } from './util.mjs';
 
@@ -149,58 +149,32 @@ function finishFull(root, { state, stateFile, item, plugins, claudeCodeVersion, 
   return result.verdict === 'pass' ? 0 : 1;
 }
 
-// ---------------------------------------------------------------- telemetry
+// ---------------------------------------------------------------- session
 
-const attribute = (block, name) => block.match(new RegExp(`^\\s+"?${name.replaceAll('.', '\\.')}"?: "?([^"\\n]*?)"?,?$`, 'm'))?.[1] ?? null;
+const SESSION = { model: 'claude-haiku-5-5', limitUsd: 0.1, prompt: 'Answer with the one word done.' };
 
-/** Takes the allowed fields out of the console output of OpenTelemetry. The rest holds account data and is dropped. */
-export function readTelemetry(text) {
-  const blocks = text.match(/^\{\n[\s\S]*?^\}$/gm) ?? [];
-  const of = (name) => blocks.filter((block) => block.includes(`body: "claude_code.${name}"`));
-  const plugins = of('plugin_loaded')
-    .map((block) => ({
-      name: attribute(block, 'plugin.name'),
-      version: attribute(block, 'plugin.version'),
-      marketplace: attribute(block, 'marketplace.name'),
-      date: attribute(block, 'event.timestamp')?.slice(0, 10) ?? null,
-      claudeCodeVersion: attribute(block, 'service.version'),
-    }))
-    .filter((plugin) => plugin.marketplace !== 'builtin');
-  const costs = of('api_request').map((block) => Number(attribute(block, 'cost_usd') ?? NaN));
-  return { plugins, costUsd: costs.length && costs.every(Number.isFinite) ? round(costs.reduce((a, b) => a + b, 0)) : null };
-}
-
-const TELEMETRY = {
-  model: 'claude-haiku-5-5',
-  limitUsd: 0.1,
-  prompt: 'Run this command once with the Bash tool: sleep 3. Then answer with the word done.',
-  allowedTools: ['Bash(sleep 3)'],
-};
-
-/** Evidence for AC-73: which plugin version a new session loads. The raw output is never printed or stored. */
-export async function telemetry(root, { installed, label, claude, ledger, log }) {
+/** Evidence for AC-73: which plugin versions a new session loads, from the first event of its trace. Nothing else is stored. */
+export async function session(root, { installed, label, claude, ledger, log }) {
   checkLabel(label);
   const project = projectFolder(installed);
-  const file = join(root, 'docs/evals/telemetry', `${label}.json`);
-  if (existsSync(file)) throw new UsageError(`docs/evals/telemetry/${label}.json exists already: use another label`);
+  const file = join(root, 'docs/evals/sessions', `${label}.json`);
+  if (existsSync(file)) throw new UsageError(`docs/evals/sessions/${label}.json exists already: use another label`);
   const { claudeCodeVersion } = readConfig(root);
   checkVersion(claude, claudeCodeVersion);
-  const { limitUsd, ...options } = TELEMETRY;
-  const spendId = ledger.reserve(`telemetry ${label}`, limitUsd);
-  const { text, exitCode } = await start(claude, turnArgs({ ...options, capUsd: limitUsd, output: 'text' }), {
-    cwd: project,
-    env: runEnv({ extra: { CLAUDE_CODE_ENABLE_TELEMETRY: '1', OTEL_LOGS_EXPORTER: 'console', OTEL_LOG_TOOL_DETAILS: '1', OTEL_LOGS_EXPORT_INTERVAL: '500' } }),
-    timeoutMs: 5 * 60 * 1000,
-  });
-  const { plugins, costUsd } = readTelemetry(text);
-  // Text output has no total. Without all cost events the full limit is taken.
-  ledger.settle(spendId, exitCode === 0 && costUsd !== null ? costUsd : limitUsd);
+  const { limitUsd, ...options } = SESSION;
+  const spendId = ledger.reserve(`session ${label}`, limitUsd);
+  const { text, exitCode } = await start(claude, turnArgs({ ...options, capUsd: limitUsd }), { cwd: project, env: runEnv(), timeoutMs: 5 * 60 * 1000 });
+  const run = parseRun([{ text }]);
+  // Without a known total the full limit is taken.
+  ledger.settle(spendId, exitCode === 0 && run.costUsd !== null ? run.costUsd : limitUsd);
   ledger.publish();
+  const init = run.turns[0].init;
+  const plugins = (init?.plugins ?? []).map(({ name, version, source }) => ({ name, version: version ?? null, marketplace: source?.split('@')[1] ?? null }));
   if (exitCode !== 0 || !plugins.some((plugin) => plugin.name === 'sdd-engineering' && plugin.version)) {
-    log(`no evidence: exit code ${exitCode}, plugin_loaded events of other plugins than the built-in ones: ${plugins.length}`);
+    log(`no evidence: exit code ${exitCode}, plugins loaded besides the built-in ones: ${plugins.map((plugin) => plugin.name).join(', ') || 'none'}`);
     return 1;
   }
-  publishJson(file, { schemaVersion: 1, label, event: 'claude_code.plugin_loaded', plugins });
+  publishJson(file, { schemaVersion: 1, label, date: today(), source: 'event system/init of the session trace', claudeCodeVersion: init.version, plugins });
   for (const plugin of plugins) log(`${plugin.name} ${plugin.version} from ${plugin.marketplace}`);
   return 0;
 }

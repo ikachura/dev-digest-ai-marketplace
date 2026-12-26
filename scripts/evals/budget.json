@@ -5,7 +5,7 @@
   { "item": "Judge of the comparison", "startsWith": "judge optimized", "estimateUsd": 0.25 },
   { "item": "Suite 1.0.0", "startsWith": "suite 1.0.0", "estimateUsd": 3.9 },
   { "item": "Smoke 1.0.0", "startsWith": "smoke smoke-1.0.0", "estimateUsd": 0.4 },
-  { "item": "Telemetry, 4 runs", "startsWith": "telemetry", "estimateUsd": 0.1 },
+  { "item": "Loaded versions, 4 sessions", "startsWith": "session", "estimateUsd": 0.1 },
   { "item": "Full workflow", "startsWith": "scenario full", "estimateUsd": 4 },
   { "item": "New case on 1.0.0", "startsWith": "case 1.1.0-case-on-1.0.0", "estimateUsd": 0.45 },
   { "item": "Suite 1.1.0", "startsWith": "suite 1.1.0", "estimateUsd": 4 },
