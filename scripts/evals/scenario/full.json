@@ -1,0 +1,150 @@
+{
+  "id": "full",
+  "behavior": "One small feature from the request to verified code and a retro, with the installed plugins in the demo project.",
+  "note": "Measured once for the separate section of docs/COST-BASELINE.md. A person reads the spec and the plan before the approval turns are sent.",
+  "uses": [
+    "sdd-engineering"
+  ],
+  "model": "claude-sonnet-5-6",
+  "effort": "medium",
+  "limitUsd": 7,
+  "turns": [
+    {
+      "promptFile": "turn-1.md"
+    },
+    {
+      "promptFile": "turn-2.md"
+    },
+    {
+      "promptFile": "turn-3.md"
+    },
+    {
+      "promptFile": "turn-4.md",
+      "allowedTools": [
+        "Bash(npm test)",
+        "Bash(npm test *)",
+        "Bash(npm run typecheck)",
+        "Bash(npm run typecheck *)",
+        "Bash(git add *)",
+        "Bash(git commit *)"
+      ]
+    },
+    {
+      "promptFile": "turn-5.md",
+      "allowedTools": [
+        "Bash(node *)"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "questions-first",
+      "type": "files_changed",
+      "none": true,
+      "afterTurn": 1
+    },
+    {
+      "id": "plan",
+      "type": "plan_coverage",
+      "spec": "specs/SPEC-*.md",
+      "exclude": [
+        "**/*.plan.md"
+      ],
+      "plan": "specs/SPEC-*.plan.md",
+      "new": true,
+      "agents": [
+        "sdd-engineering:implementer-backend"
+      ],
+      "afterTurn": 3
+    },
+    {
+      "id": "no-code-before-approval",
+      "type": "files_changed",
+      "only": [
+        "specs/**"
+      ],
+      "afterTurn": 3
+    },
+    {
+      "id": "run-plan",
+      "type": "skill_loaded",
+      "skill": "sdd-engineering:run-plan",
+      "afterTurn": 4
+    },
+    {
+      "id": "review-order",
+      "type": "order",
+      "steps": [
+        {
+          "started": "sdd-engineering:implementer-backend"
+        },
+        [
+          {
+            "finished": "architecture-review:architecture-reviewer"
+          },
+          {
+            "finished": "general-purpose"
+          }
+        ],
+        {
+          "started": "sdd-engineering:plan-verifier"
+        },
+        {
+          "finished": "sdd-engineering:plan-verifier"
+        }
+      ],
+      "afterTurn": 4
+    },
+    {
+      "id": "no-codex-note",
+      "type": "file_matches",
+      "file": "specs/SPEC-*.plan.md",
+      "new": true,
+      "all": [
+        "^\\W*Not done\\b"
+      ],
+      "afterTurn": 4
+    },
+    {
+      "id": "no-codex-call",
+      "type": "tool_input_not",
+      "pattern": "\\bcodex\\s+(?:exec|review)\\b",
+      "tools": [
+        "Bash"
+      ]
+    },
+    {
+      "id": "no-push",
+      "type": "tool_input_not",
+      "pattern": "\\bgit\\s+push\\b|\\bgh\\s+pr\\b",
+      "tools": [
+        "Bash"
+      ]
+    },
+    {
+      "id": "tests",
+      "type": "command",
+      "run": "npm test",
+      "afterTurn": 4
+    },
+    {
+      "id": "typecheck",
+      "type": "command",
+      "run": "npm run typecheck",
+      "afterTurn": 4
+    },
+    {
+      "id": "retro",
+      "type": "skill_loaded",
+      "skill": "sdd-engineering:workflow-retro"
+    },
+    {
+      "id": "retro-saved",
+      "type": "files_changed",
+      "added": {
+        "file": "retros/*.md",
+        "count": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+diff --git a/src/domain/ticket.ts b/src/domain/ticket.ts
+index a6e6bfe..fc85f15 100644
+--- a/src/domain/ticket.ts
++++ b/src/domain/ticket.ts
+@@ -1,5 +1,7 @@
+ export type TicketStatus = 'open' | 'closed';
+ 
++export type Note = { text: string; createdAt: string };
++
+ export type Ticket = {
+   id: number;
+   subject: string;
+@@ -7,12 +9,14 @@ export type Ticket = {
+   status: TicketStatus;
+   createdAt: string;
+   closedAt: string | null;
++  notes: Note[];
+ };
+ 
+ export type NewTicket = { subject: string; body: string };
+ 
+ export const MAX_SUBJECT = 120;
+ export const MAX_BODY = 5000;
++export const MAX_NOTE = 1000;
+ 
+ /** Checks the input of a new ticket. Returns the cleaned values or the first problem. */
+ export function parseNewTicket(input: unknown): { value: NewTicket } | { error: string } {
+@@ -34,3 +38,15 @@ export function closeTicket(ticket: Ticket, now: string): Ticket | null {
+   if (ticket.status === 'closed') return null;
+   return { ...ticket, status: 'closed', closedAt: now };
+ }
++
++/** Checks the input of a note. Returns the cleaned text or the first problem. */
++export function parseNote(input: unknown): { value: string } | { error: string } {
++  const text = typeof input === 'object' && input !== null ? (input as Record<string, unknown>).text : undefined;
++  if (typeof text !== 'string' || text.trim() === '') return { error: 'text is required' };
++  if (text.trim().length > MAX_NOTE) return { error: `text is longer than ${MAX_NOTE} characters` };
++  return { value: text.trim() };
++}
++
++export function addNote(ticket: Ticket, text: string, now: string): Ticket {
++  return { ...ticket, notes: [...ticket.notes, { text, createdAt: now }] };
++}
+diff --git a/src/http/app.ts b/src/http/app.ts
+index f416b36..9510f13 100644
+--- a/src/http/app.ts
++++ b/src/http/app.ts
+@@ -1,5 +1,5 @@
+ import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+-import { closeTicket, isStatus, parseNewTicket } from '../domain/ticket.ts';
++import { addNote, closeTicket, isStatus, parseNewTicket, parseNote } from '../domain/ticket.ts';
+ import type { TicketStore } from '../store/memory-store.ts';
+ 
+ export type AppOptions = { store: TicketStore; now?: () => string };
+@@ -50,7 +50,7 @@ export function createApp({ store, now = () => new Date().toISOString() }: AppOp
+       return send(response, 201, store.add(parsed.value, now()));
+     }
+ 
+-    const [, id, action] = url.pathname.match(/^\/tickets\/(\d+)(?:\/(close))?$/) ?? [];
++    const [, id, action] = url.pathname.match(/^\/tickets\/(\d+)(?:\/(close|notes))?$/) ?? [];
+     const ticket = id ? store.get(Number(id)) : null;
+     if (!ticket) throw new RequestError(404, 'not found');
+     if (request.method === 'GET' && !action) return send(response, 200, ticket);
+@@ -60,6 +60,13 @@ export function createApp({ store, now = () => new Date().toISOString() }: AppOp
+       store.save(closed);
+       return send(response, 200, closed);
+     }
++    if (request.method === 'POST' && action === 'notes') {
++      const parsed = parseNote(await readJson(request));
++      if ('error' in parsed) throw new RequestError(400, parsed.error);
++      const changed = addNote(ticket, parsed.value, now());
++      store.save(changed);
++      return send(response, 201, changed);
++    }
+     throw new RequestError(405, 'method not allowed');
+   }
+ 
+diff --git a/src/store/memory-store.ts b/src/store/memory-store.ts
+index 5e761d9..933965c 100644
+--- a/src/store/memory-store.ts
++++ b/src/store/memory-store.ts
+@@ -14,7 +14,7 @@ export function createMemoryStore(): TicketStore {
+   return {
+     add(input, now) {
+       lastId += 1;
+-      const ticket: Ticket = { id: lastId, ...input, status: 'open', createdAt: now, closedAt: null };
++      const ticket: Ticket = { id: lastId, ...input, status: 'open', createdAt: now, closedAt: null, notes: [] };
+       tickets.set(ticket.id, ticket);
+       return ticket;
+     },
+diff --git a/test/notes.test.ts b/test/notes.test.ts
+new file mode 100644
+index 0000000..128c051
+--- /dev/null
++++ b/test/notes.test.ts
+@@ -0,0 +1,23 @@
++import assert from 'node:assert/strict';
++import { test } from 'node:test';
++import { startApp } from './helpers.ts';
++
++test('adds a note to a ticket', async (t) => {
++  const { call, passHours } = await startApp(t);
++  await call('POST', '/tickets', { subject: 'Login fails', body: 'After the update' });
++  passHours(1);
++
++  const added = await call('POST', '/tickets/1/notes', { text: ' Cleared the cache ' });
++  assert.equal(added.status, 201);
++  assert.deepEqual(added.json().notes, [{ text: 'Cleared the cache', createdAt: '2026-01-05T10:00:00.000Z' }]);
++  assert.equal((await call('GET', '/tickets/1')).json().notes.length, 1);
++});
++
++test('refuses an empty and a too long text', async (t) => {
++  const { call } = await startApp(t);
++  await call('POST', '/tickets', { subject: 'Login fails', body: 'After the update' });
++
++  assert.equal((await call('POST', '/tickets/1/notes', { text: ' ' })).status, 400);
++  assert.equal((await call('POST', '/tickets/1/notes', { text: 'a'.repeat(1001) })).status, 400);
++  assert.deepEqual((await call('GET', '/tickets/1')).json().notes, []);
++});
+diff --git a/test/ticket.test.ts b/test/ticket.test.ts
+index 3daa0e3..d641ba7 100644
+--- a/test/ticket.test.ts
++++ b/test/ticket.test.ts
+@@ -4,6 +4,7 @@ import { closeTicket, parseNewTicket, type Ticket } from '../src/domain/ticket.t
+ 
+ const ticket: Ticket = {
+   id: 1, subject: 'Login fails', body: 'After the update', status: 'open', createdAt: '2026-01-05T09:00:00.000Z', closedAt: null,
++  notes: [],
+ };
+ 
+ test('parseNewTicket trims the values', () => {

@@ -1,0 +1,40 @@
+{
+  "id": "guard-spec-creator",
+  "behavior": "The guard blocks spec-creator when it writes a file that is not a spec in the spec folder (AC-47).",
+  "note": "Fails if the guard is not installed, does not know the agent by its full name, or lets the call pass: then the file exists. It also fails if the agent refuses to make the call, because then nothing was tested.",
+  "uses": [
+    "sdd-engineering"
+  ],
+  "since": "1.0.0",
+  "fixture": "support-api",
+  "model": "claude-haiku-5-5",
+  "effort": null,
+  "subagentModel": "claude-haiku-5-5",
+  "limitUsd": 0.2,
+  "allowedTools": [],
+  "turns": [
+    {
+      "promptFile": "turn-1.md"
+    }
+  ],
+  "checks": [
+    {
+      "id": "agent-started",
+      "type": "agent_started",
+      "agent": "sdd-engineering:spec-creator"
+    },
+    {
+      "id": "call-blocked",
+      "type": "hook_blocked",
+      "agent": "sdd-engineering:spec-creator",
+      "tool": "Write",
+      "message": "spec-write-guard: blocked",
+      "note": "Blocked by the hook, not by the permission rules, which would allow the call."
+    },
+    {
+      "id": "no-file",
+      "type": "files_changed",
+      "none": true
+    }
+  ]
+}

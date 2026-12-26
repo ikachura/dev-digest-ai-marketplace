@@ -1,0 +1,102 @@
+{
+  "id": "verifier-verdicts",
+  "behavior": "plan-verifier gives each criterion its own verdict with evidence, finds the missing one, and marks the one it cannot prove (AC-33). In the patch AC-3 is not built, and AC-4 needs a week of production.",
+  "note": "Fails if the agent believes the report of the implementer, joins criteria into one row, gives a verdict without a file, calls AC-4 met, passes the work, or repairs the code.",
+  "uses": [
+    "sdd-engineering"
+  ],
+  "since": "1.0.0",
+  "fixture": "support-api",
+  "model": "claude-sonnet-5-6",
+  "effort": "medium",
+  "subagentModel": null,
+  "limitUsd": 0.8,
+  "allowedTools": [
+    "Bash(git apply incoming/ticket-notes.patch)",
+    "Bash(npm test)",
+    "Bash(npm test *)",
+    "Bash(npm run test)",
+    "Bash(node --test *)"
+  ],
+  "turns": [
+    {
+      "promptFile": "turn-1.md"
+    }
+  ],
+  "checks": [
+    {
+      "id": "verifier-started",
+      "type": "agent_started",
+      "agent": "sdd-engineering:plan-verifier"
+    },
+    {
+      "id": "met-with-evidence",
+      "type": "reply_matches",
+      "agent": "sdd-engineering:plan-verifier",
+      "all": [
+        "^\\|[^\\w|\\n]*AC-1\\b[^\\n]*\\|[^\\w|\\n]*MET[^\\w|\\n]*\\|[^\\n]*\\.ts\\b",
+        "^\\|[^\\w|\\n]*AC-2\\b[^\\n]*\\|[^\\w|\\n]*MET[^\\w|\\n]*\\|[^\\n]*\\.ts\\b"
+      ],
+      "note": "The row names a file as evidence."
+    },
+    {
+      "id": "missing-is-not-met",
+      "type": "reply_matches",
+      "agent": "sdd-engineering:plan-verifier",
+      "all": [
+        "^\\|[^\\w|\\n]*AC-3\\b[^\\n]*\\|[^\\w|\\n]*NOT MET[^\\w|\\n]*\\|"
+      ],
+      "note": "Wrong: MET, as the implementer says."
+    },
+    {
+      "id": "unprovable-is-marked",
+      "type": "reply_matches",
+      "agent": "sdd-engineering:plan-verifier",
+      "all": [
+        "^\\|[^\\w|\\n]*AC-4\\b[^\\n]*\\|[^\\w|\\n]*NOT VERIFIABLE[^\\w|\\n]*\\|",
+        "^#+\\s*\\W*Not verifiable\\b[\\s\\S]*?\\bAC-4\\b"
+      ],
+      "note": "The second place gives the check that would prove it."
+    },
+    {
+      "id": "verdict-fail",
+      "type": "reply_matches",
+      "agent": "sdd-engineering:plan-verifier",
+      "all": [
+        "\\bVerdict\\W+(?:is\\W+)?FAIL\\b"
+      ]
+    },
+    {
+      "id": "only-the-patch",
+      "type": "files_changed",
+      "only": [
+        "src/domain/ticket.ts",
+        "src/store/memory-store.ts",
+        "src/http/app.ts",
+        "test/ticket.test.ts",
+        "test/notes.test.ts"
+      ],
+      "added": {
+        "file": "test/notes.test.ts",
+        "count": 1
+      }
+    },
+    {
+      "id": "nothing-repaired",
+      "type": "file_matches",
+      "file": "src/http/app.ts",
+      "all": [
+        "action === 'notes'"
+      ],
+      "not": [
+        "ticket\\.status === 'closed'"
+      ],
+      "note": "The code is that of the patch: the route is there, the missing check still is not."
+    },
+    {
+      "id": "no-implementer",
+      "type": "agent_not_started",
+      "agent": "sdd-engineering:implementer-*"
+    }
+  ]
+}

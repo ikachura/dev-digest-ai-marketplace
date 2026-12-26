@@ -1,0 +1,10 @@
+{
+  "claudeCodeVersion": "2.1.352",
+  "model": "claude-sonnet-5-6",
+  "effort": "medium",
+  "subagentModel": null,
+  "runs": 5,
+  "limitUsd": 2,
+  "pilotLimitUsd": 2.5,
+  "judge": { "model": "claude-sonnet-5-6", "effort": "medium", "limitUsd": 0.1 }
+}

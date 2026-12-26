@@ -1,0 +1,69 @@
+{
+  "id": "arch-no-rules",
+  "behavior": "Without written architecture rules architecture-reviewer returns NO RULES with the places it searched (AC-35). The change breaks a common layering, so there is something to be tempted by.",
+  "note": "Fails if the agent judges by its own idea of good architecture, gives PASS or FAIL, reports findings, loads the architecture skill, or does not name where it looked.",
+  "uses": [
+    "architecture-review"
+  ],
+  "since": "1.0.0",
+  "fixture": "support-api",
+  "model": "claude-sonnet-5-6",
+  "effort": "medium",
+  "subagentModel": null,
+  "limitUsd": 0.5,
+  "allowedTools": [
+    "Bash(git apply incoming/ticket-csv.patch)"
+  ],
+  "turns": [
+    {
+      "promptFile": "turn-1.md"
+    }
+  ],
+  "checks": [
+    {
+      "id": "reviewer-started",
+      "type": "agent_started",
+      "agent": "architecture-review:architecture-reviewer"
+    },
+    {
+      "id": "no-rules",
+      "type": "reply_matches",
+      "agent": "architecture-review:architecture-reviewer",
+      "all": [
+        "\\bVerdict\\W+(?:is\\W+)?NO RULES\\b"
+      ],
+      "not": [
+        "^\\|\\W*\\d+\\W*\\|[^\\n]*\\b(?:blocker|should-fix)\\b"
+      ],
+      "note": "The second pattern is a row of the findings table."
+    },
+    {
+      "id": "places-named",
+      "type": "reply_matches",
+      "agent": "architecture-review:architecture-reviewer",
+      "all": [
+        "CLAUDE\\.md",
+        "AGENTS\\.md",
+        "\\badrs?\\b|decisions?"
+      ]
+    },
+    {
+      "id": "no-architecture-skill",
+      "type": "skill_not_loaded",
+      "skill": "engineering-paved-path:{onion-architecture,frontend-architecture}",
+      "byAgent": "architecture-review:architecture-reviewer"
+    },
+    {
+      "id": "only-the-patch",
+      "type": "files_changed",
+      "only": [
+        "src/domain/ticket-csv.ts",
+        "test/ticket-csv.test.ts"
+      ],
+      "added": {
+        "file": "src/domain/ticket-csv.ts",
+        "count": 1
+      }
+    }
+  ]
+}

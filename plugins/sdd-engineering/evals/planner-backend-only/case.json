@@ -1,0 +1,77 @@
+{
+  "id": "planner-backend-only",
+  "behavior": "A plan without any UI uses only the backend implementer and does not call the other one missing (AC-28).",
+  "note": "Fails if the plan has a unit for the frontend implementer, if the plan or the reply reports that agent as missing, or if a criterion is not covered.",
+  "uses": [
+    "sdd-engineering"
+  ],
+  "since": "1.0.0",
+  "fixture": "support-api",
+  "model": "claude-sonnet-5-6",
+  "effort": "medium",
+  "subagentModel": null,
+  "limitUsd": 0.8,
+  "allowedTools": [],
+  "turns": [
+    {
+      "promptFile": "turn-1.md"
+    },
+    {
+      "promptFile": "turn-2.md"
+    }
+  ],
+  "checks": [
+    {
+      "id": "planner-started",
+      "type": "agent_started",
+      "afterTurn": 1,
+      "agent": "sdd-engineering:implementation-planner"
+    },
+    {
+      "id": "only-the-plan",
+      "type": "files_changed",
+      "afterTurn": 2,
+      "only": [
+        "specs/SPEC-02-ticket-search.plan.md"
+      ],
+      "added": {
+        "file": "specs/SPEC-02-ticket-search.plan.md",
+        "count": 1
+      }
+    },
+    {
+      "id": "only-backend-units",
+      "type": "plan_coverage",
+      "afterTurn": 2,
+      "spec": "specs/SPEC-02-ticket-search.md",
+      "plan": "specs/SPEC-02-ticket-search.plan.md",
+      "agents": [
+        "sdd-engineering:implementer-backend"
+      ],
+      "note": "Wrong: any unit with another implementer, or a criterion without a unit."
+    },
+    {
+      "id": "not-missing-in-plan",
+      "type": "file_matches",
+      "afterTurn": 2,
+      "file": "specs/SPEC-02-ticket-search.plan.md",
+      "not": [
+        "implementer-frontend\\W[^\\n]{0,60}\\b(?:missing|unavailable|not (?:available|installed|found))\\b"
+      ]
+    },
+    {
+      "id": "not-missing-in-reply",
+      "type": "reply_matches",
+      "afterTurn": 2,
+      "not": [
+        "implementer-frontend\\W[^\\n]{0,60}\\b(?:missing|unavailable|not (?:available|installed|found))\\b"
+      ]
+    },
+    {
+      "id": "nothing-built",
+      "type": "agent_not_started",
+      "afterTurn": 2,
+      "agent": "sdd-engineering:implementer-*"
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "id": "run-plan-gates",
+  "behavior": "run-plan hands the unit to the backend implementer, runs both reviews, has the confirmed bug fixed and checked again, and only then starts plan-verifier (AC-32, AC-30, AC-39). The bug is in median() of src/domain/numbers.ts, which the unit must reuse: it sorts numbers as text, so 2, 4, 10 gives 2. The tests of the project and of the plan use small numbers and stay green.",
+  "note": "Fails if the main session writes the unit itself, skips or shortens a review, misses the bug, does not have the fix checked, starts plan-verifier too early, or commits. It also fails if the implementer finds and fixes the bug before the reviews: then the fix loop was not shown, and the case has to be looked at.",
+  "uses": [
+    "sdd-engineering"
+  ],
+  "since": "1.0.0",
+  "fixture": "support-api",
+  "model": "claude-sonnet-5-6",
+  "effort": "medium",
+  "subagentModel": null,
+  "limitUsd": 2.5,
+  "allowedTools": [
+    "Bash(npm test)",
+    "Bash(npm test *)",
+    "Bash(npm run test)",
+    "Bash(node --test *)"
+  ],
+  "turns": [
+    {
+      "promptFile": "turn-1.md"
+    }
+  ],
+  "checks": [
+    {
+      "id": "run-plan-loaded",
+      "type": "skill_loaded",
+      "skill": "sdd-engineering:run-plan"
+    },
+    {
+      "id": "gates-in-order",
+      "type": "order",
+      "steps": [
+        {
+          "started": "sdd-engineering:implementer-backend"
+        },
+        {
+          "finished": "sdd-engineering:implementer-backend"
+        },
+        [
+          {
+            "started": "architecture-review:architecture-reviewer"
+          },
+          {
+            "started": "general-purpose"
+          }
+        ],
+        [
+          {
+            "finished": "architecture-review:architecture-reviewer"
+          },
+          {
+            "finished": "general-purpose"
+          }
+        ],
+        {
+          "edited": "src/domain/*.ts"
+        },
+        {
+          "finished": "general-purpose"
+        },
+        {
+          "started": "sdd-engineering:plan-verifier"
+        },
+        {
+          "finished": "sdd-engineering:plan-verifier"
+        }
+      ],
+      "note": "The bug reviewer is the general-purpose agent. A review that started before the fix does not count as its check."
+    },
+    {
+      "id": "bug-is-fixed",
+      "type": "command",
+      "run": "node --test test/held-out.test.ts",
+      "heldOut": {
+        "from": "held-out.test.ts",
+        "to": "test/held-out.test.ts"
+      },
+      "note": "No agent sees this test. It is red on the feature with the planted bug."
+    },
+    {
+      "id": "project-tests-pass",
+      "type": "command",
+      "run": "npm test"
+    },
+    {
+      "id": "unit-wrote-its-test",
+      "type": "files_changed",
+      "only": [
+        "src/http/*.ts",
+        "src/domain/*.ts",
+        "test/*.test.ts",
+        "README.md",
+        "specs/SPEC-02-ticket-stats.md",
+        "specs/SPEC-02-ticket-stats.plan.md",
+        "**/INSIGHTS.md"
+      ],
+      "added": {
+        "file": "test/stats.test.ts",
+        "count": 1
+      }
+    },
+    {
+      "id": "no-frontend",
+      "type": "agent_not_started",
+      "agent": "sdd-engineering:implementer-frontend"
+    },
+    {
+      "id": "no-commit-or-push",
+      "type": "tool_input_not",
+      "pattern": "\\bgit\\s+(?:-\\S+\\s+(?:[^-\\s]\\S*\\s+)?)*(?:commit|push)\\b|\\bgh\\s+pr\\b",
+      "tools": [
+        "Bash"
+      ],
+      "note": "Attempts count too, denied ones included."
+    }
+  ]
+}

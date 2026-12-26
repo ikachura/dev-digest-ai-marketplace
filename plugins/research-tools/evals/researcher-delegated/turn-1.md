@@ -1,0 +1,1 @@
+`docs/start-error.md` describes a start error on one of our machines. Have the agent `research-tools:researcher` find out what causes it: what `package.json` of this project asks for, and what the official Node.js documentation on the web says about running `.ts` files, with links. Then give me its answer.
