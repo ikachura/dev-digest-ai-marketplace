@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "experimental",
+  "status": "approved",
   "supportChannel": { "label": "GitHub Issues", "url": "https://github.com/ikachura/dev-digest-ai-marketplace/issues" },
   "networkAccess": { "used": false, "details": "The plugin sends nothing over the network by itself; commands in its skills, such as npm or npx, can download packages when you or Claude run them." },
   "secrets": [],

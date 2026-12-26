@@ -490,7 +490,28 @@
       "label": "smoke smoke-1.1.0",
       "limitUsd": 0.8,
       "costUsd": 0.189786
+    },
+    {
+      "id": "0740d9a7d877",
+      "date": "2026-12-26",
+      "label": "session 1.0.0-stable",
+      "limitUsd": 0.1,
+      "costUsd": 0.002145
+    },
+    {
+      "id": "ba88d6deafd8",
+      "date": "2026-12-26",
+      "label": "smoke smoke-1.0.0-stable",
+      "limitUsd": 0.8,
+      "costUsd": 0.198291
+    },
+    {
+      "id": "ec2e35a2f43b",
+      "date": "2026-12-26",
+      "label": "session 1.1.0-back-on-latest",
+      "limitUsd": 0.1,
+      "costUsd": 0.002144
     }
   ],
-  "totalUsd": 20.420457
+  "totalUsd": 20.623037
 }

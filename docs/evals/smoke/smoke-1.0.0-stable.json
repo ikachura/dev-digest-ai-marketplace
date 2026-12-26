@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "smoke",
+  "label": "smoke-1.0.0-stable",
+  "date": "2026-12-26",
+  "startedAt": "2026-12-26T02:13:40.959Z",
+  "commit": "992d200d8a85dbe98cc59bdd43b16e174b4035b6",
+  "claudeCodeVersion": "2.1.352",
+  "model": "claude-sonnet-5-6",
+  "effort": "medium",
+  "models": [
+    "claude-sonnet-5-6"
+  ],
+  "plugins": {
+    "sdd-engineering": {
+      "version": "1.0.0",
+      "contentHash": "354fa5c78175e0bdd5f875de326f250f2eb9dda66ff8af9e790c182d96a482f2"
+    },
+    "engineering-paved-path": {
+      "version": "1.0.0",
+      "contentHash": "a1f5a80acbd57fc052f1d2e16bda47ef10c3359658194fb186743c3271fce48b"
+    },
+    "research-tools": {
+      "version": "1.0.0",
+      "contentHash": "d40cb8f94ef39053ca0741ed3b7b3aa03b302a74f96567b6817c5afc5d78ca86"
+    },
+    "architecture-review": {
+      "version": "1.0.0",
+      "contentHash": "87cfc19ee78a4cdb06f69d6739f74ee03e44f5f7a4dec0d675d759c71e368cf6"
+    }
+  },
+  "verdict": "pass",
+  "costUsd": 0.198291,
+  "durationMs": 54299,
+  "excludedReason": null,
+  "checks": [
+    {
+      "id": "run-finished",
+      "passed": true,
+      "detail": "1 of 1 turns finished"
+    },
+    {
+      "id": "agent",
+      "passed": true,
+      "detail": "sdd-engineering:spec-creator started 1 times; started: sdd-engineering:spec-creator"
+    },
+    {
+      "id": "one-spec",
+      "passed": true,
+      "detail": "changed: specs/SPEC-02-ticket-csv-export.md"
+    },
+    {
+      "id": "draft",
+      "passed": true,
+      "detail": "specs/SPEC-02-ticket-csv-export.md: matches"
+    },
+    {
+      "id": "criteria",
+      "passed": true,
+      "detail": "missing in criteria and open questions: none"
+    }
+  ]
+}
