@@ -469,7 +469,14 @@
       "label": "case 1.1.0-case-on-1.0.0-rc2: requirement-coverage #1",
       "limitUsd": 1,
       "costUsd": 0.325798
+    },
+    {
+      "id": "7f0df8f6d9ab",
+      "date": "2026-12-26",
+      "label": "suite 1.1.0-rc2: requirement-coverage #1",
+      "limitUsd": 1,
+      "costUsd": 0.349233
     }
   ],
-  "totalUsd": 19.879295
+  "totalUsd": 20.228528
 }

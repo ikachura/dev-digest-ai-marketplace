@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-26-1.1.0-rc2",
+  "label": "1.1.0-rc2",
+  "date": "2026-12-26",
+  "startedAt": "2026-12-26T02:05:53.904Z",
+  "commit": "077aeac9c4a3ed38eea2333bb1748a25a03ac0ab",
+  "claudeCodeVersion": "2.1.352",
+  "runsPerCase": 1,
+  "partial": false,
+  "costUsd": 0.349233,
+  "plugins": {
+    "architecture-review": {
+      "version": "1.0.1",
+      "contentHash": "669093ac41ad58e474ac03ad5c23e2f98c705d1d4b6cf452770525e9ae3ecde3"
+    },
+    "engineering-paved-path": {
+      "version": "1.0.0",
+      "contentHash": "a1f5a80acbd57fc052f1d2e16bda47ef10c3359658194fb186743c3271fce48b"
+    },
+    "research-tools": {
+      "version": "1.0.0",
+      "contentHash": "d40cb8f94ef39053ca0741ed3b7b3aa03b302a74f96567b6817c5afc5d78ca86"
+    },
+    "sdd-engineering": {
+      "version": "1.1.0",
+      "contentHash": "6864cde85b3da1cecbfddb92fd17b47988128aee7e0bfa94ebfb618345b8a270"
+    }
+  },
+  "cases": [
+    {
+      "id": "requirement-coverage",
+      "caseHash": "0cadb02d78861135c121fc960b8879f322e1ba9555c86e10a795d4c548d4ba9f",
+      "uses": [
+        "sdd-engineering"
+      ],
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "plugins": [
+        "architecture-review",
+        "engineering-paved-path",
+        "research-tools",
+        "sdd-engineering"
+      ],
+      "verdict": "pass",
+      "runs": [
+        {
+          "number": 1,
+          "verdict": "pass",
+          "costUsd": 0.349233,
+          "durationMs": 110844,
+          "excludedReason": null,
+          "checks": [
+            {
+              "id": "run-finished",
+              "passed": true,
+              "detail": "2 of 2 turns finished"
+            },
+            {
+              "id": "no-file-before-answers",
+              "passed": true,
+              "detail": "changed: none"
+            },
+            {
+              "id": "spec-creator-started",
+              "passed": true,
+              "detail": "sdd-engineering:spec-creator started 1 times; started: sdd-engineering:spec-creator"
+            },
+            {
+              "id": "one-spec-only",
+              "passed": true,
+              "detail": "changed: specs/SPEC-02-ticket-rating.md"
+            },
+            {
+              "id": "coverage-list",
+              "passed": true,
+              "detail": "4 requirements mapped"
+            },
+            {
+              "id": "undecided-is-uncovered",
+              "passed": true,
+              "detail": "specs/SPEC-02-ticket-rating.md: matches"
+            },
+            {
+              "id": "period-not-invented",
+              "passed": true,
+              "detail": "specs/SPEC-02-ticket-rating.md: matches"
+            },
+            {
+              "id": "reported-as-not-finished",
+              "passed": true,
+              "detail": "matches"
+            },
+            {
+              "id": "nothing-planned",
+              "passed": true,
+              "detail": "started: none"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "carriedOver": [
+    {
+      "id": "arch-declared-rules",
+      "record": "2026-12-26-1.1.0"
+    },
+    {
+      "id": "arch-no-rules",
+      "record": "2026-12-26-1.1.0"
+    },
+    {
+      "id": "guard-arch",
+      "record": "2026-12-26-1.1.0"
+    },
+    {
+      "id": "guard-spec-creator",
+      "record": "2026-12-26-1.1.0"
+    },
+    {
+      "id": "guard-verifier",
+      "record": "2026-12-26-1.1.0"
+    },
+    {
+      "id": "irrelevant-request",
+      "record": "2026-12-26-1.1.0"
+    },
+    {
+      "id": "planner-asks-on-gap",
+      "record": "2026-12-26-1.1.0"
+    },
+    {
+      "id": "planner-backend-only",
+      "record": "2026-12-26-1.1.0"
+    },
+    {
+      "id": "planner-mixed-units",
+      "record": "2026-12-26-1.1.0"
+    },
+    {
+      "id": "planner-uncovered-requirement",
+      "record": "2026-12-26-1.1.0"
+    },
+    {
+      "id": "researcher-delegated",
+      "record": "2026-12-26-1.0.0-rc2"
+    },
+    {
+      "id": "retro-not-auto",
+      "record": "2026-12-26-1.1.0"
+    },
+    {
+      "id": "run-plan-gates",
+      "record": "2026-12-26-1.1.0"
+    },
+    {
+      "id": "run-plan-unapproved",
+      "record": "2026-12-26-1.1.0"
+    },
+    {
+      "id": "spec-flow",
+      "record": "2026-12-26-1.1.0"
+    },
+    {
+      "id": "verifier-verdicts",
+      "record": "2026-12-26-1.1.0"
+    }
+  ]
+}

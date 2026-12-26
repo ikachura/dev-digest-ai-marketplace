@@ -119,3 +119,12 @@ claude plugin update sdd-engineering@dev-digest-ai-marketplace --scope project
 After the second command `sdd-engineering` is 1.0.0; its dependencies are the newest tagged 1.x versions. The third switches the source of the same marketplace and keeps 1.0.0 installed. The fourth brings 1.1.0. Then use [Return to stable](#return-to-stable). Check each state with `claude plugin list --json` and start a new session.
 
 These steps were tried with test plugins in a test marketplace; the run on the released versions of this repository follows the release.
+
+## Release notes on the evals
+
+A case that failed and passed later on the same plugin content is named here.
+
+| Release | Case | What happened |
+|---|---|---|
+| all four at 1.0.0 | `run-plan-gates` | Failed in record `2026-12-26-1.0.0`: the agent wrote the fix with a shell script, and the check saw only Edit and Write. The check was corrected and the same stored output was graded again: passed. |
+| `sdd-engineering` 1.1.0 | `requirement-coverage` | Failed in record `2026-12-26-1.1.0`: the agent linked the open requirement to its criteria and wrote that its length is open, which its prompt allows. The check accepted only "no criterion". It was corrected, and the case ran again on both versions: failed on 1.0.0, passed on 1.1.0. |
