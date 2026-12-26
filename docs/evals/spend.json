@@ -49,7 +49,14 @@
       "label": "case shakedown: verifier-verdicts #1",
       "limitUsd": 0.8,
       "costUsd": 0.163987
+    },
+    {
+      "id": "57a76210a454",
+      "date": "2026-12-26",
+      "label": "live-checks",
+      "limitUsd": 1.5,
+      "costUsd": 0.04
     }
   ],
-  "totalUsd": 2.595828
+  "totalUsd": 2.635828
 }
