@@ -1,0 +1,10 @@
+{
+  "name": "research-tools",
+  "version": "1.0.0",
+  "description": "A read-only research agent that answers questions about your repository and public libraries with a sourced report.",
+  "author": { "name": "ikachura" },
+  "homepage": "https://github.com/ikachura/dev-digest-ai-marketplace/tree/main/plugins/research-tools",
+  "repository": "https://github.com/ikachura/dev-digest-ai-marketplace",
+  "license": "MIT",
+  "keywords": ["research", "agent", "read-only", "documentation", "codebase"]
+}

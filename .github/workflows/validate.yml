@@ -1,0 +1,44 @@
+# Free checks only: no model call, no secret, no key.
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Every commit of main must get its own result, because a release tag points to it.
+concurrency:
+  group: validate-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Full history and tags: check 7 compares plugin content with the base commit.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - run: npm install --global @anthropic-ai/claude-code@2.1.352
+
+      - run: npm test
+
+      # A pull request is checked out as its merge commit, so HEAD^1 is the base branch as it is now.
+      # base.sha of the event can be older than that.
+      - name: Validate the marketplace and its plugins
+        env:
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then BASE="$(git rev-parse HEAD^1)"; else BASE="$BEFORE"; fi
+          npm run validate -- --claude --base "$BASE"
