@@ -1,0 +1,9 @@
+/* One narrow column, at the left edge like every page; the element name outweighs the rule of the shell */
+div.content.whats-new { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; max-width: 52rem; margin-inline: 0; }
+.whats-new__intro { display: grid; gap: 8px; }
+.whats-new__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.whats-new__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: var(--site-text-sm); }
+/* Release notes are running text: 16 px inside the card */
+.whats-new .prose { font-size: var(--site-text-md); }
+.whats-new .prose :is(h3, h4, h5, h6) { margin-block: 1em 0.4em; padding: 0; border: 0; font-size: var(--site-text-md); }
+.whats-new .prose > :first-child { margin-top: 0; }

@@ -1,6 +1,17 @@
+import { SearchIcon } from "../components/Marks.tsx";
+import { ButtonLink } from "../components/ui/button.tsx";
+import { EmptyState } from "../components/ui/empty-state.tsx";
+import { href } from "../lib/router.ts";
 import { strings } from "../strings.ts";
 
-/** First version. */
 export function NotFoundPage() {
-  return <h1>{strings.notFound.title}</h1>;
+  return (
+    <EmptyState
+      titleAs="h1"
+      icon={<SearchIcon />}
+      title={strings.notFound.title}
+      text={strings.notFound.text}
+      action={<ButtonLink href={href({ screen: "search" })}>{strings.notFound.action}</ButtonLink>}
+    />
+  );
 }
