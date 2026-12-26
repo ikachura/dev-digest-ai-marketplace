@@ -1,6 +1,6 @@
 {
   "name": "architecture-review",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A read-only agent that checks a change against the architecture rules written in your repository, with a guard that limits it to Git read commands.",
   "author": { "name": "ikachura" },
   "homepage": "https://github.com/ikachura/dev-digest-ai-marketplace/tree/main/plugins/architecture-review",

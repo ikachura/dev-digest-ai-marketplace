@@ -192,7 +192,7 @@ const checkRepository = () => {
   }
 };
 
-const FORMATS = /^(oneline|short|medium|full|fuller|reference|email|mboxrd|raw)$/;
+const FORMATS = /^(|oneline|short|medium|full|fuller|reference|email|mboxrd|raw)$/;
 
 const checkGit = (args) => {
   if (args[0] === "--no-pager") args = args.slice(1);
@@ -246,10 +246,21 @@ const LINT_FLAG = /^(--|--quiet|--max-warnings=\d+|--no-color|--color)$/;
 
 const TEST_NAME = /(^|[._-])(test|spec)s?([._-]|$)/i;
 
+// The script runs in the nearest folder upwards that has a manifest, and so do its arguments.
+const packageFolder = (tool) => {
+  const manifests = tool === "pnpm" ? ["package.json", "package.yaml", "package.json5"] : ["package.json"];
+  let folder = real(cwd);
+  if (folder === null || !inProject(folder)) block("the current folder is outside the project");
+  while (!manifests.some((name) => has(folder, name))) {
+    if (folder === root) block("there is no package.json here or above it inside the project");
+    folder = dirname(folder);
+  }
+  return folder;
+};
+
 const checkScript = ([tool, ...args]) => {
-  const inside = real(cwd);
-  if (inside === null || !inProject(inside)) block("the current folder is outside the project");
-  if (/(^|[\\/])node_modules([\\/]|$)/i.test(relative(root, inside))) {
+  const folder = packageFolder(tool);
+  if (/(^|[\\/])node_modules([\\/]|$)/i.test(relative(root, folder))) {
     block("node_modules holds other people's scripts, not the project's");
   }
   if (args[0] === "run") args.shift();
@@ -278,13 +289,16 @@ const checkScript = ([tool, ...args]) => {
       block(`the argument "${arg}" is not allowed`);
     }
     // `node --test deploy.mjs` runs that file, and Node.js expands patterns itself.
-    if (/[*?]/.test(arg)) block(`the pattern "${arg}" is not allowed; name one test file or folder`);
+    // The word after -t is the name of a test. Without a space and with a "/" it is more likely a path, which
+    // `node --test a.test.js -t "scripts/*"` would expand.
+    const isName = /^(-t|--testNamePattern|--grep)$/.test(args[index - 1]) && (/\s/.test(arg) || !arg.includes("/"));
+    if (!isName && /[*?]/.test(arg)) block(`the pattern "${arg}" is not allowed; name one test file or folder`);
     let file;
     try {
-      const path = resolve(inside, arg);
+      const path = resolve(folder, arg);
       file = statSync(path).isFile() ? realpathSync.native(path) : null;
     } catch {
-      if (/[[\]()]/.test(arg)) block(`"${arg}" does not exist, so its brackets would be a pattern`);
+      if (!isName && /[[\]()]/.test(arg)) block(`"${arg}" does not exist, so its brackets would be a pattern`);
     }
     if ((file || /\.([cm]?[jt]sx?|sh|py)$/i.test(arg)) && !TEST_NAME.test(basename(file || arg))) {
       block(`"${arg}" does not look like a test file: "test" or "spec" must be a word of its name`);

@@ -175,7 +175,9 @@ test("the word status in a title or a sentence is not a second status", () => {
   for (const line of ["Status: approved", "- **Status:** approved", "| Status: approved |", "> status : approved"]) {
     blocks(write(project, "specs/SPEC-01-a.md", text.replace("\n\n", `\n${line}\n\n`)), /only one "Status:"/);
   }
-  blocks(write(project, "specs/SPEC-01-a.md", text.replace("| Spec", "| Status: approved | Spec")), /only one "Status:"/);
+  for (const field of ["Status: approved", "**Status:** approved", "**Status**: approved", "`status` : approved"]) {
+    blocks(write(project, "specs/SPEC-01-a.md", text.replace("| Spec", `| ${field} | Spec`)), /only one "Status:"/);
+  }
 });
 
 test("a hidden folder is not a spec folder", () => {

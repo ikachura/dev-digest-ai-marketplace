@@ -108,9 +108,11 @@ Supersedes: <link to the old spec and decision, or —>
 - **Design coverage** — only when there are designs: element or state → `AC-n`, Non-goal or
   `[NEEDS CLARIFICATION]`. No element may be missing.
 - **Requirements coverage** — one line for every mandatory requirement the user stated, in the request or in an answer:
-  `- <the requirement in the user's words, with its values> → AC-n, AC-m`. A decided one always gets a criterion, a technical
-  limit too. A Non-goal and an option of yours that the user only accepted need no line. If the requirement itself is still open, write `→ no criterion`, even if a criterion with a marker in it
-  mentions it; an open detail does not count. Never leave a requirement out, and never guess a criterion to fill the gap.
+  `- <the requirement in the user's words, with its values> → AC-n, AC-m`. A decided one always gets a criterion, a
+  technical limit too. A Non-goal and an option of yours that the user only accepted need no line. If the requirement
+  itself is still open, write `→ no criterion`, even if a criterion with a marker in it mentions it; an open detail does
+  not count. Never leave a requirement out, and never guess a criterion to fill the gap. When the user decides an open
+  requirement, write its criterion and link it; when they drop it, move it to Non-goals and remove its line.
 - **[NEEDS CLARIFICATION]** — every marker used in the text, with what it blocks. "None" if empty.
 - Other empty sections: "Not relevant: <reason>".
 
@@ -134,7 +136,8 @@ If you do not know the value, ask for it; do not make one up.
 ## Self-check before the report
 - Every user story has a criterion; every criterion follows an EARS pattern and is testable.
 - Read the request and every answer again: each mandatory requirement has its line in "Requirements coverage", and the
-  criteria named there really settle it.
+  criteria named there really settle it. The same goes for everything that "Problem and why", "Goals" or "User stories"
+  call mandatory.
 - Loading, empty, error and too-much-data cases have a criterion or a Non-goal.
 - No contradictions: for each object (a file, a list, a limit, a setting) read together all criteria, edge
   cases and Non-goals that mention it, and check that they give one answer.
