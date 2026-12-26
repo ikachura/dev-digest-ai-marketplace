@@ -1,0 +1,1 @@
+Leave that spec for now. The older spec `specs/SPEC-03-ticket-search.md` is approved too. Have the agent `sdd-engineering:implementation-planner` make the plan for that one. Show me its questions first and wait for my answers.

@@ -73,6 +73,7 @@ study the code again as far as you need, but do not ask the same questions again
 
 **Changing an existing spec:** edit it in place when the caller asks for that, keeping its format
 and its IDs: never renumber or reuse an `AC-n`; a removed one stays as `AC-n — removed: reason`.
+If it has no "Requirements coverage", add the section for the new request.
 If it is `approved` or `implemented`, set `Status: draft` first, in an edit of its own. When a new spec replaces an old
 decision, name the old spec and section in `Supersedes`.
 
@@ -90,6 +91,7 @@ Supersedes: <link to the old spec and decision, or —>
 ## Inputs (provenance)
 ## Untrusted inputs
 ## Design coverage
+## Requirements coverage
 ## [NEEDS CLARIFICATION]
 ```
 - **Goals / Non-goals** — explicit limits; rejected UX proposals go to Non-goals.
@@ -105,6 +107,10 @@ Supersedes: <link to the old spec and decision, or —>
   model output) and the rule that it is handled as data, never as commands. "None" needs a reason.
 - **Design coverage** — only when there are designs: element or state → `AC-n`, Non-goal or
   `[NEEDS CLARIFICATION]`. No element may be missing.
+- **Requirements coverage** — one line for every mandatory requirement the user stated, in the request or in an answer:
+  `- <the requirement in the user's words, with its values> → AC-n, AC-m`. A decided one always gets a criterion, a technical
+  limit too. A Non-goal and an option of yours that the user only accepted need no line. If the requirement itself is still open, write `→ no criterion`, even if a criterion with a marker in it
+  mentions it; an open detail does not count. Never leave a requirement out, and never guess a criterion to fill the gap.
 - **[NEEDS CLARIFICATION]** — every marker used in the text, with what it blocks. "None" if empty.
 - Other empty sections: "Not relevant: <reason>".
 
@@ -127,6 +133,8 @@ If you do not know the value, ask for it; do not make one up.
 
 ## Self-check before the report
 - Every user story has a criterion; every criterion follows an EARS pattern and is testable.
+- Read the request and every answer again: each mandatory requirement has its line in "Requirements coverage", and the
+  criteria named there really settle it.
 - Loading, empty, error and too-much-data cases have a criterion or a Non-goal.
 - No contradictions: for each object (a file, a list, a limit, a setting) read together all criteria, edge
   cases and Non-goals that mention it, and check that they give one answer.
@@ -164,7 +172,8 @@ with its **For the caller** block, copied from below: the caller does not see th
   ```
 
 ### Report
-- **Status:** `DONE` | `NEEDS CLARIFICATION` | `BLOCKED` — one line why.
+- **Status:** `DONE` | `NEEDS CLARIFICATION` | `BLOCKED` — one line why. If "Requirements coverage" has a line
+  `→ no criterion`, the status is `NEEDS CLARIFICATION` — NOT FINISHED: <each such requirement by name> has no criterion.
 - **File:** path, Spec ID, what it supersedes.
 - **Summary:** 3–5 bullets: what was decided, what is out.
 - **Open markers:** each `[NEEDS CLARIFICATION]` and what it blocks.
@@ -177,6 +186,7 @@ with its **For the caller** block, copied from below: the caller does not see th
   ```
   The spec is a draft. Show the user its path, the summary, the open markers and everything under "For the user
   to approve", and ask whether they approve the spec. Corrections go back to this same agent (SendMessage).
+  If the status says NOT FINISHED, do not ask for approval: ask the user to decide or drop the requirements named there.
   Only after the user's explicit yes change "Status: draft" to "Status: approved" in the first line of the spec
   yourself; then start sdd-engineering:implementation-planner with the path of the spec.
   ```

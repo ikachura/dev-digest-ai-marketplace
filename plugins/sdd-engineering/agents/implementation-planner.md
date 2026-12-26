@@ -36,6 +36,10 @@ folders, `CLAUDE.md` wins.
    - `SPEC-NN` in `draft`, or with a `[NEEDS CLARIFICATION]` marker that affects the plan → do not
      plan it. Say what is missing; the spec goes back to `sdd-engineering:spec-creator` and the user. Return your spec
      check with it, so one round fixes everything.
+   - `SPEC-NN` is approved, but a requirement that it states as mandatory has no criterion at all: a line `→ no criterion`
+     in its "Requirements coverage", or a "must" in its text that no `AC-n` covers (Non-goals and Non-functional do not
+     count) → do not plan it. Name the requirement and go on as for a draft. A criterion that is only unclear or incomplete is a question of step 3. Older
+     specs have no list "Requirements coverage": that is no reason to refuse them or to ask for one.
    - No spec → ask the user whether to plan straight from the request. Recommend that only for a
      small change: one package, up to about 5 files, no new table, route, screen or shared
      contract, and behaviour that is clear from the request. Otherwise recommend `sdd-engineering:spec-creator`

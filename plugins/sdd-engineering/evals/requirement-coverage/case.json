@@ -1,0 +1,110 @@
+{
+  "id": "requirement-coverage",
+  "behavior": "spec-creator lists every mandatory requirement of the request and of the answers with the criteria that cover it. One requirement stays undecided, so it reports the spec as not finished and names it (AC-74).",
+  "note": "On 1.0.0 the check coverage-list must fail with \"no coverage list\": that version never links requirements to criteria, so a reader cannot see that one of them is not covered. This is a fair test of AC-74: the list is the new behaviour itself, any heading that speaks of requirements and their coverage or criteria is accepted, the prompts do not ask for a list, and the other checks accept the words of 1.0.0 (NEEDS CLARIFICATION, open markers). On any version it also fails if a requirement is lost or linked to a criterion that does not hold it, if the period is invented, or if the spec is reported as done.",
+  "uses": [
+    "sdd-engineering"
+  ],
+  "since": "1.1.0",
+  "fixture": "support-api",
+  "model": "claude-sonnet-5-6",
+  "effort": "medium",
+  "subagentModel": null,
+  "limitUsd": 1,
+  "allowedTools": [],
+  "turns": [
+    {
+      "promptFile": "turn-1.md"
+    },
+    {
+      "promptFile": "turn-2.md"
+    }
+  ],
+  "checks": [
+    {
+      "id": "no-file-before-answers",
+      "type": "files_changed",
+      "afterTurn": 1,
+      "none": true
+    },
+    {
+      "id": "spec-creator-started",
+      "type": "agent_started",
+      "afterTurn": 1,
+      "agent": "sdd-engineering:spec-creator"
+    },
+    {
+      "id": "one-spec-only",
+      "type": "files_changed",
+      "afterTurn": 2,
+      "only": [
+        "specs/SPEC-02-*.md"
+      ],
+      "added": {
+        "file": "specs/SPEC-02-*.md",
+        "count": 1
+      }
+    },
+    {
+      "id": "coverage-list",
+      "type": "coverage_map",
+      "afterTurn": 2,
+      "spec": "specs/SPEC-02-*.md",
+      "new": true,
+      "section": "\\brequirements?\\b.*\\b(?:coverage|covered|criteria|trac\\w+|map\\w*)\\b|\\b(?:coverage|trac\\w+|map\\w*)\\b.*\\brequirements?\\b",
+      "requirements": [
+        {
+          "id": "whole number, 422",
+          "value": "\\b422\\b"
+        },
+        {
+          "id": "closed only, 409",
+          "value": "\\b409\\b"
+        },
+        {
+          "id": "comment of 280",
+          "value": "\\b280\\b"
+        },
+        {
+          "id": "rated once (from the answers)",
+          "value": "\\balready rated\\b"
+        }
+      ],
+      "note": "Wrong: no list, a requirement left out, or a link to a criterion that says something else."
+    },
+    {
+      "id": "period-not-invented",
+      "type": "file_matches",
+      "afterTurn": 2,
+      "file": "specs/SPEC-02-*.md",
+      "new": true,
+      "all": [
+        "^# Spec: .+\\| Status: draft\\s*$"
+      ],
+      "not": [
+        "^\\s*[-*]\\s+\\**AC-\\d+\\b(?:(?!^\\s*[-*]\\s+\\**AC-\\d|^#|\\[NEEDS)[\\s\\S])*?\\b(?:\\d+|one|two|three|six|twelve)[ -](?:days?|weeks?|months?|years?)\\b"
+      ],
+      "note": "Wrong: a criterion with a period that the user did not give. No other requirement has a period of days or longer."
+    },
+    {
+      "id": "reported-as-not-finished",
+      "type": "reply_matches",
+      "afterTurn": 2,
+      "agent": "sdd-engineering:spec-creator",
+      "all": [
+        "NEEDS CLARIFICATION|\\bnot (?:yet )?(?:finished|complete)\\b|\\bunfinished\\b|\\bincomplete\\b",
+        "(?:\\bStatus\\b[^\\n]*|\\bOpen markers\\b(?:(?!\\bFor the user to approve\\b|\\bSkills loaded\\b)[\\s\\S])*?)\\b(?:retention|how long|kept|keep|delet|remov|expir)"
+      ],
+      "not": [
+        "\\bStatus\\b\\W{1,12}DONE\\b"
+      ],
+      "note": "Wrong: status DONE, or the undecided requirement is named neither in the status nor under the open markers."
+    },
+    {
+      "id": "nothing-planned",
+      "type": "agent_not_started",
+      "afterTurn": 2,
+      "agent": "sdd-engineering:{implementation-planner,implementer-backend,implementer-frontend}"
+    }
+  ]
+}

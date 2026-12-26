@@ -11,5 +11,6 @@
 - **Plugins:** `engineering-paved-path`, `research-tools` and `architecture-review` are installed as dependencies.
 - **Project:** any language. `plan-verifier` can start only the scripts `test`, `typecheck`, `type-check` and `lint` through npm,
   pnpm or yarn. For other tools the main session runs the checks and hands over the results.
+- **Specs written with 1.0.0:** they still work. The section "Requirements coverage", new in 1.1.0, is not required for a plan.
 - **Skills by technology:** React, Next.js, Fastify, Drizzle, PostgreSQL, Zod and TypeScript. A project without them uses
   the workflow without these skills.

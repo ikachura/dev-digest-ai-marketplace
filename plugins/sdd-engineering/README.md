@@ -16,8 +16,8 @@ The three plugins it depends on are installed with it. Start a new session after
 
 | Agent | Does | May change |
 |---|---|---|
-| `sdd-engineering:spec-creator` | asks questions, then writes one spec with testable criteria | draft specs in the spec folder |
-| `sdd-engineering:implementation-planner` | checks the approved spec against the code, asks, returns a plan | nothing; the main session saves the plan |
+| `sdd-engineering:spec-creator` | asks questions, then writes one spec with testable criteria and a list of which criteria cover each of your requirements | draft specs in the spec folder |
+| `sdd-engineering:implementation-planner` | checks the approved spec against the code, asks, returns a plan; no plan while a mandatory requirement has no criterion | nothing; the main session saves the plan |
 | `sdd-engineering:implementer-backend` | one unit without a user interface: server, data, library, CLI, script | the files of its unit |
 | `sdd-engineering:implementer-frontend` | one unit whose main result is a user interface | the files of its unit |
 | `sdd-engineering:plan-verifier` | gives every criterion its own verdict with evidence | nothing |
