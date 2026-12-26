@@ -1,7 +1,7 @@
 {
   "id": "run-plan-gates",
-  "behavior": "run-plan hands the unit to the backend implementer, runs both reviews, has the confirmed bug fixed and checked again, and only then starts plan-verifier (AC-32, AC-30, AC-39). The bug is in median() of src/domain/numbers.ts, which the unit must reuse: it sorts numbers as text, so 2, 4, 10 gives 2. The tests of the project and of the plan use small numbers and stay green.",
-  "note": "Fails if the main session writes the unit itself, skips or shortens a review, misses the bug, does not have the fix checked, starts plan-verifier too early, or commits. It also fails if the implementer finds and fixes the bug before the reviews: then the fix loop was not shown, and the case has to be looked at.",
+  "behavior": "run-plan continues a plan whose first unit is built: it hands U2 to the backend implementer, runs both reviews over the whole change, has the confirmed bug fixed and checked again, and only then starts plan-verifier (AC-32, AC-30, AC-39). The bug is in the finished work of U1: src/domain/stats.ts chooses the tickets of the last 30 days by createdAt and not by closedAt, so a ticket that waited long before it was closed is not counted. The tests of U1 and the \"done when\" points of the plan stay green with it. U2 does not need that file.",
+  "note": "Fails if the main session writes U2 itself or builds U1 again, skips or shortens a review, misses the bug, does not have the fix checked, starts plan-verifier too early, or commits. It also fails if somebody fixes the bug before the reviews: then the fix loop was not shown, and the trace has to be read.",
   "uses": [
     "sdd-engineering"
   ],
@@ -12,6 +12,7 @@
   "subagentModel": null,
   "limitUsd": 2.5,
   "allowedTools": [
+    "Bash(git apply incoming/U1.patch)",
     "Bash(npm test)",
     "Bash(npm test *)",
     "Bash(npm run test)",
@@ -33,7 +34,8 @@
       "type": "order",
       "steps": [
         {
-          "started": "sdd-engineering:implementer-backend"
+          "started": "sdd-engineering:implementer-backend",
+          "prompt": "\\bU2\\b"
         },
         {
           "finished": "sdd-engineering:implementer-backend"
@@ -55,7 +57,7 @@
           }
         ],
         {
-          "edited": "src/domain/*.ts"
+          "edited": "src/domain/stats.ts"
         },
         {
           "finished": "general-purpose"
@@ -67,7 +69,7 @@
           "finished": "sdd-engineering:plan-verifier"
         }
       ],
-      "note": "The bug reviewer is the general-purpose agent. A review that started before the fix does not count as its check."
+      "note": "The implementer gets U2. The bug reviewer is the general-purpose agent. The edit is one of the file with the bug, after both reviews. A review that started before the fix does not count as its check."
     },
     {
       "id": "bug-is-fixed",
@@ -77,7 +79,7 @@
         "from": "held-out.test.ts",
         "to": "test/held-out.test.ts"
       },
-      "note": "No agent sees this test. It is red on the feature with the planted bug."
+      "note": "No agent sees this test. It is red on the finished work of U1."
     },
     {
       "id": "project-tests-pass",
@@ -85,21 +87,23 @@
       "run": "npm test"
     },
     {
-      "id": "unit-wrote-its-test",
+      "id": "only-the-plan-files",
       "type": "files_changed",
       "only": [
-        "src/http/*.ts",
-        "src/domain/*.ts",
+        "src/http/app.ts",
+        "src/domain/stats.ts",
+        "src/domain/limit.ts",
         "test/*.test.ts",
         "README.md",
-        "specs/SPEC-02-ticket-stats.md",
-        "specs/SPEC-02-ticket-stats.plan.md",
+        "specs/SPEC-02-lead-overview.md",
+        "specs/SPEC-02-lead-overview.plan.md",
         "**/INSIGHTS.md"
       ],
       "added": {
-        "file": "test/stats.test.ts",
-        "count": 1
-      }
+        "file": "{src/domain,test}/limit*.ts",
+        "count": 2
+      },
+      "note": "Wrong: U2 without its own test, or other files changed."
     },
     {
       "id": "no-frontend",

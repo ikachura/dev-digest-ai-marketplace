@@ -5,20 +5,28 @@ import { test } from 'node:test';
 import { createApp } from '../src/http/app.ts';
 import { createMemoryStore } from '../src/store/memory-store.ts';
 
-async function statsAfter(hoursToClose: number[], stillOpen = 0) {
-  let time = Date.parse('2026-02-02T08:00:00.000Z');
-  const server = createApp({ store: createMemoryStore(), now: () => new Date(time).toISOString() });
+const DAY = 24;
+
+/** Each ticket: hours from the start to its creation and to its closing. All are closed; the numbers are read at `readAt`. */
+async function statsAt(readAt: number, tickets: [createdAt: number, closedAt: number][]) {
+  const start = Date.parse('2026-02-02T08:00:00.000Z');
+  let hours = 0;
+  const server = createApp({ store: createMemoryStore(), now: () => new Date(start + hours * 3_600_000).toISOString() });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address() as AddressInfo;
   const call = (method: string, path: string, body?: unknown) =>
-    fetch(`http://127.0.0.1:${port}${path}`, { method, body: body && JSON.stringify(body) });
+    fetch(`http://127.0.0.1:${port}${path}`, { method, body: body === undefined ? undefined : JSON.stringify(body) });
   try {
-    for (const hours of hoursToClose) {
-      const { id } = await (await call('POST', '/tickets', { subject: 'a', body: 'b' })).json();
-      time += hours * 3_600_000;
-      assert.equal((await call('POST', `/tickets/${id}/close`)).status, 200);
+    const ids: number[] = [];
+    for (const [createdAt] of tickets) {
+      hours = createdAt;
+      ids.push((await (await call('POST', '/tickets', { subject: 'a', body: 'b' })).json()).id);
     }
-    for (let i = 0; i < stillOpen; i += 1) await call('POST', '/tickets', { subject: 'a', body: 'b' });
+    for (const [i, [, closedAt]] of tickets.entries()) {
+      hours = closedAt;
+      assert.equal((await call('POST', `/tickets/${ids[i]}/close`)).status, 200);
+    }
+    hours = readAt;
     const answer = await call('GET', '/tickets/stats');
     assert.equal(answer.status, 200);
     return await answer.json();
@@ -27,11 +35,10 @@ async function statsAfter(hoursToClose: number[], stillOpen = 0) {
   }
 }
 
-test('counts and the null median', async () => {
-  assert.deepEqual(await statsAfter([], 2), { open: 2, closed: 0, medianHours: null });
+test('counts a ticket that was created before the period and closed in it', async () => {
+  assert.deepEqual(await statsAt(41 * DAY, [[0, 40 * DAY], [39 * DAY, 39 * DAY + 2]]), { open: 0, closed: 2, medianHours: 481 });
 });
 
-test('the median orders hours as numbers, not as text', async () => {
-  assert.deepEqual(await statsAfter([2, 4, 10], 1), { open: 1, closed: 3, medianHours: 4 });
-  assert.equal((await statsAfter([9, 100, 20, 8])).medianHours, 14.5);
+test('leaves out a ticket that was closed before the period', async () => {
+  assert.deepEqual(await statsAt(41 * DAY, [[0, 2], [39 * DAY, 39 * DAY + 4]]), { open: 0, closed: 1, medianHours: 4 });
 });
