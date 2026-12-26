@@ -131,4 +131,4 @@ The full workflow was not measured yet.
 ## Not run, and changes after the experiment
 
 - **Pilot:** one run before the baseline, $0.72, not counted. It failed one check that was too narrow; the check was corrected before the baseline.
-- **Text changes after the comparison:** none. The released text of 1.0.0 is the text of the baseline.
+- **Text changes after the comparison:** only the release date in the four changelogs. Agents, skills and hooks of 1.0.0 are those of the baseline.
