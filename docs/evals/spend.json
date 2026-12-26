@@ -14,7 +14,42 @@
       "label": "cost pilot: run 1",
       "limitUsd": 2.5,
       "costUsd": 0.719378
+    },
+    {
+      "id": "b8b9beb62fdd",
+      "date": "2026-12-26",
+      "label": "case shakedown: arch-declared-rules #1",
+      "limitUsd": 0.7,
+      "costUsd": 0.189252
+    },
+    {
+      "id": "2c4ef498cfc9",
+      "date": "2026-12-26",
+      "label": "case shakedown: planner-mixed-units #1",
+      "limitUsd": 1,
+      "costUsd": 0.431634
+    },
+    {
+      "id": "11c3acf95526",
+      "date": "2026-12-26",
+      "label": "case shakedown: run-plan-gates #1",
+      "limitUsd": 2.5,
+      "costUsd": 0.697129
+    },
+    {
+      "id": "6aa2883dca99",
+      "date": "2026-12-26",
+      "label": "case shakedown: spec-flow #1",
+      "limitUsd": 1,
+      "costUsd": 0.344448
+    },
+    {
+      "id": "d5e14e7793a6",
+      "date": "2026-12-26",
+      "label": "case shakedown: verifier-verdicts #1",
+      "limitUsd": 0.8,
+      "costUsd": 0.163987
     }
   ],
-  "totalUsd": 0.769378
+  "totalUsd": 2.595828
 }
