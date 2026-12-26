@@ -1,0 +1,37 @@
+.quick-search { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+/* Room for the focus outline of the field inside the scrolling body */
+.quick-search .ui-tfc { padding: 3px; margin: -3px; }
+.quick-search__scroll { margin-inline: -8px; }
+.quick-search__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+
+.quick-search__option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 10px;
+  color: var(--aui-ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+a.quick-search__option:hover { background: var(--site-hover); color: var(--aui-ink); }
+a.quick-search__option:active { background: var(--site-press); color: var(--aui-ink); }
+.quick-search__option[aria-selected="true"] { background: var(--aui-subtle); outline: 2px solid var(--aui-focus); outline-offset: -2px; }
+
+.quick-search__icon { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--aui-subtle); box-shadow: inset 0 0 0 1px var(--aui-border); color: var(--aui-muted); }
+.quick-search__icon svg { display: block; width: 17px; height: 17px; }
+.quick-search__texts { display: grid; flex: 1; min-width: 0; }
+.quick-search__name { font-size: 15px; font-weight: 600; line-height: 22px; overflow-wrap: anywhere; }
+.quick-search__about { display: flex; gap: 8px; min-width: 0; color: var(--aui-muted); font-size: 13px; line-height: 20px; }
+.quick-search__plugin { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.quick-search__plugin::after { content: "·"; content: "·" / ""; margin-inline-start: 8px; }
+.quick-search__description { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quick-search .ui-estc { padding: 28px 12px 32px; }
+.quick-search__all { display: flex; justify-content: flex-end; margin: 0 -8px -8px; padding-top: 8px; border-top: 1px solid var(--aui-border); }
+
+@media (max-width: 639.98px) {
+  .quick-search__about { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .quick-search__plugin::after { content: none; }
+}

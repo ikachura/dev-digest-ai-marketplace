@@ -1,0 +1,118 @@
+/*
+ * The only file with literal colours. affectUI copies, own elements and rendered Markdown all read these tokens.
+ * --aui-*  : names that affectUI components already use.
+ * --site-* : our own.
+ * Solid hex values on purpose: design.guard.test.ts computes their contrast.
+ */
+:root {
+  --aui-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --aui-font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --aui-radius-sm: 6px;
+  --aui-radius: 8px;
+  --aui-radius-lg: 14px;
+  --aui-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --site-text-xs: 0.75rem;
+  --site-text-sm: 0.875rem;
+  --site-text-md: 1rem;
+  --site-text-lg: 1.125rem;
+  --site-text-xl: 1.375rem;
+  --site-text-h1: clamp(1.875rem, 1.45rem + 1.9vw, 2.75rem);
+  --site-content: 1200px;
+  /* At most 80 characters of running text in the system fonts, whatever the text size (measured: at most 79) */
+  --site-measure: 33em;
+  --site-gutter: 16px;
+  --site-bar-height: 64px;
+}
+
+@media (min-width: 640px) {
+  :root { --site-gutter: 24px; }
+}
+
+/* Dark: the default */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --site-page: #0a0b0f;
+  --aui-surface: #13151b;
+  --aui-overlay: #13151b;
+  --aui-subtle: #1c1f28;
+  --site-hover: #20242e;
+  --site-press: #292e3a;
+  --aui-border: #272b36;
+  --aui-border-strong: #7a8296;
+
+  --aui-ink: #eef0f5;
+  --aui-muted: #a8aebd;
+  --aui-placeholder: #9aa1b2;
+
+  --aui-primary: #8ea7ff;
+  --aui-on-primary: #0a1026;
+  --site-accent: var(--aui-primary);
+  --site-accent-hover: #abbdff;
+  --site-accent-press: #7b96f6;
+  --aui-focus: #b3c3ff;
+
+  --aui-success: #62d69d;
+  --aui-success-soft: #112a20;
+  --aui-warning: #f2ba61;
+  --aui-warning-soft: #2f2412;
+  --aui-danger: #ff958b;
+  --aui-danger-soft: #381b1c;
+  --aui-info: #70cbef;
+  --aui-info-soft: #102936;
+
+  --site-mark: #51440f;
+  --site-mark-ink: #fff4c7;
+  --site-thumb: #747c8f;
+  --site-thumb-hover: #969eb1;
+  --site-scrim: rgba(3, 4, 8, 0.7);
+
+  --aui-shadow-card: 0 0 0 1px var(--aui-border), inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --site-shadow-card-hover: 0 0 0 1px #474e60, inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 28px -10px rgba(0, 0, 0, 0.75);
+  --aui-shadow-popover: 0 0 0 1px #343a48, inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 32px 72px -16px rgba(0, 0, 0, 0.85);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --site-page: #f7f8fb;
+  --aui-surface: #ffffff;
+  --aui-overlay: #ffffff;
+  --aui-subtle: #f0f2f7;
+  --site-hover: #eaedf4;
+  --site-press: #dfe3ed;
+  --aui-border: #dde1ea;
+  --aui-border-strong: #717a8e;
+
+  --aui-ink: #131620;
+  --aui-muted: #4b5263;
+  --aui-placeholder: #565e70;
+
+  --aui-primary: #3450d2;
+  --aui-on-primary: #ffffff;
+  --site-accent: var(--aui-primary);
+  --site-accent-hover: #2941b6;
+  --site-accent-press: #20349a;
+  --aui-focus: #3450d2;
+
+  --aui-success: #0b663e;
+  --aui-success-soft: #dff5e9;
+  --aui-warning: #7c4700;
+  --aui-warning-soft: #fdefd1;
+  --aui-danger: #b0231c;
+  --aui-danger-soft: #fde8e6;
+  --aui-info: #0a5a7c;
+  --aui-info-soft: #def1fa;
+
+  --site-mark: #ffe68c;
+  --site-mark-ink: #211c03;
+  --site-thumb: #7a8397;
+  --site-thumb-hover: #586074;
+  --site-scrim: rgba(19, 22, 32, 0.42);
+
+  --aui-shadow-card: 0 0 0 1px var(--aui-border), 0 1px 2px rgba(19, 22, 32, 0.05);
+  --site-shadow-card-hover: 0 0 0 1px #b4bccd, 0 10px 24px -10px rgba(19, 22, 32, 0.2);
+  --aui-shadow-popover: 0 0 0 1px #cfd5e1, 0 32px 72px -16px rgba(19, 22, 32, 0.32);
+}

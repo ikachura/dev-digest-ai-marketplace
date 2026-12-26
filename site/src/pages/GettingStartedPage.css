@@ -1,0 +1,13 @@
+/* One narrow column, at the left edge like every page; the element name outweighs the rule of the shell */
+div.content.getting-started { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; max-width: 52rem; margin-inline: 0; }
+.getting-started__intro { display: grid; gap: 8px; }
+.steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; margin: 0; padding: 0; list-style: none; }
+.steps__item { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.steps__number { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--aui-border-strong); border-radius: 50%; font-family: var(--aui-font-mono); font-size: var(--site-text-sm); font-weight: 600; }
+.steps__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+.steps__title { font-size: var(--site-text-lg); line-height: 32px; }
+@media (min-width: 640px) {
+  .steps__item { grid-template-columns: 32px minmax(0, 1fr); gap: 16px; }
+}
+.getting-started__note { display: grid; gap: 8px; padding-top: 24px; border-top: 1px solid var(--aui-border); }
+.getting-started__note h2 { font-size: var(--site-text-lg); }
