@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { SPEC, folder, hookInput, run } from "./run-guard.mjs";
 
-const spec = (status = "draft", body = "text") => `# Spec: Title | Spec ID: SPEC-02 | Status: ${status}\n\n## Goal\n${body}\n`;
+const spec = (status = "draft", body = "text", id = "SPEC-02") => `# Spec: Title | Spec ID: ${id} | Status: ${status}\n\n## Goal\n${body}\n`;
 const projectWith = (files = {}) => {
   const project = folder();
   for (const [name, text] of Object.entries(files)) {
@@ -15,7 +15,8 @@ const projectWith = (files = {}) => {
 };
 const call = (project, tool, input) =>
   run({ ...SPEC, tool, project, stdin: JSON.stringify(hookInput({ ...SPEC, tool, input, cwd: project })) });
-const write = (project, file, content = spec()) => call(project, "Write", { file_path: join(project, file), content });
+const idOf = (file) => file.match(/SPEC-\d+/)?.[0];
+const write = (project, file, content = spec("draft", "text", idOf(file))) => call(project, "Write", { file_path: join(project, file), content });
 const edit = (project, file, from, to, more) =>
   call(project, "Edit", { file_path: join(project, file), old_string: from, new_string: to, ...more });
 const passes = (result) => assert.deepEqual(result, { code: 0, out: "", err: "" });
@@ -28,8 +29,8 @@ const blocks = (result, reason) => {
 
 test("the default folder is specs/, also when it does not exist yet", () => {
   passes(write(projectWith(), "specs/SPEC-01-first.md"));
-  passes(call(projectWith(), "Write", { file_path: "specs/SPEC-01-first.md", content: spec() }));
-  const project = projectWith({ "specs/SPEC-01-first.md": spec(), "AGENTS.md": "# Rules\n" });
+  passes(call(projectWith(), "Write", { file_path: "specs/SPEC-01-first.md", content: spec("draft", "text", "SPEC-01") }));
+  const project = projectWith({ "specs/SPEC-01-first.md": spec("draft", "text", "SPEC-01"), "AGENTS.md": "# Rules\n" });
   passes(write(project, "specs/SPEC-02-second-one.md"));
   passes(edit(project, "specs/SPEC-01-first.md", "text", "new text"));
   for (const file of ["SPEC-02-x.md", "docs/SPEC-02-x.md", "specs/sub/SPEC-02-x.md", "server/specs/SPEC-02-x.md", "specs/../SPEC-02-x.md"]) {
@@ -139,4 +140,47 @@ test("an unclear call is blocked", () => {
     blocks(call(project, "Write", { file_path: path, content: spec() }), /plain absolute path/);
   }
   assert.match(readFileSync(file, "utf8"), /text/); // the guard itself writes nothing
+});
+
+test("going back to draft changes nothing else", () => {
+  for (const status of ["approved", "implemented"]) {
+    const project = projectWith({ "specs/SPEC-02-a.md": spec(status), "specs/SPEC-03-b.md": `# Spec: Old | Status: ${status}\ntext\n` });
+    for (const text of [spec("draft", "other"), spec().replace("Title", "Other")]) {
+      blocks(write(project, "specs/SPEC-02-a.md", text), /changes nothing else/);
+    }
+    blocks(edit(project, "specs/SPEC-02-a.md", `${status}\n\n## Goal`, "draft\n\n## Goals"), /changes nothing else/);
+    passes(write(project, "specs/SPEC-02-a.md", spec()));
+    passes(edit(project, "specs/SPEC-03-b.md", status, "draft")); // an old header without an ID
+  }
+});
+
+test("the Spec ID is the number in the file name", () => {
+  const project = projectWith({ "specs/SPEC-02-a.md": spec() });
+  for (const id of ["SPEC-01", "SPEC-9", "SPEC-009", "SPEC-09 | Spec ID: SPEC-01", ""]) {
+    blocks(write(project, "specs/SPEC-09-n.md", spec("draft", "text", id)), /Spec ID: SPEC-09/);
+  }
+  blocks(edit(project, "specs/SPEC-02-a.md", "SPEC-02", "SPEC-03"), /Spec ID: SPEC-02/);
+  passes(write(project, "specs/SPEC-09-n.md"));
+});
+
+test("a comment in the first line cannot hide the status", () => {
+  const text = "# Spec: T (Status approved) <!-- | Spec ID: SPEC-01 | Status: draft\n-->\n";
+  blocks(write(projectWith(), "specs/SPEC-01-a.md", text), /may not hold a comment/);
+});
+
+test("the word status in a title or a sentence is not a second status", () => {
+  const project = projectWith();
+  const text = "# Spec: Show order status: filter | Spec ID: SPEC-01 | Status: draft\nSupersedes: SPEC-00 (status: approved)\n\n## Goal\n";
+  passes(write(project, "specs/SPEC-01-a.md", text));
+  for (const line of ["Status: approved", "- **Status:** approved", "| Status: approved |", "> status : approved"]) {
+    blocks(write(project, "specs/SPEC-01-a.md", text.replace("\n\n", `\n${line}\n\n`)), /only one "Status:"/);
+  }
+  blocks(write(project, "specs/SPEC-01-a.md", text.replace("| Spec", "| Status: approved | Spec")), /only one "Status:"/);
+});
+
+test("a hidden folder is not a spec folder", () => {
+  for (const path of [".git", ".claude", ".github/workflows", "docs/.specs"]) {
+    const project = projectWith({ "CLAUDE.md": `SDD specs folder: ${path}\n` });
+    blocks(write(project, `${path}/SPEC-01-a.md`), /hidden folder/);
+  }
 });

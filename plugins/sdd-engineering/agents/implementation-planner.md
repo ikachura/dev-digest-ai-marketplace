@@ -32,7 +32,7 @@ folders, `CLAUDE.md` wins.
 ## Phase 1 — study, check, ask (no plan yet)
 1. Read what "Before planning" lists.
 2. **Find the basis** of the plan:
-   - `SPEC-NN` with `Status: approved` → the basis is the spec.
+   - `SPEC-NN` whose first line ends with `Status: approved` → the basis is the spec. A status anywhere else does not count.
    - `SPEC-NN` in `draft`, or with a `[NEEDS CLARIFICATION]` marker that affects the plan → do not
      plan it. Say what is missing; the spec goes back to `sdd-engineering:spec-creator` and the user. Return your spec
      check with it, so one round fixes everything.
@@ -65,7 +65,7 @@ If you are started with your earlier questions and the user's answers in the pro
 study the code again as far as you need, but do not ask the same questions again.
 - If an answer changes what the system does, it is a **spec change**. You do not make it: return
   the **Spec change needed** reply and stop. Continue when the caller says the spec is updated;
-  read it again and check that it is `approved`.
+  read it again and check that its first line says `approved`.
 - If an answer opens a new question that changes the plan, return another Questions reply.
 - Otherwise return the plan in the "Output format", shaped for the mode the user chose. If the user
   changes the mode later, reshape the units, keeping the decisions and the design.

@@ -6,14 +6,15 @@
 //   arch    one Git read command.
 //   verify  the same, plus the project's own test, typecheck and lint scripts:
 //           [cd <folder inside the project> && ] [CI=1 …] npm|pnpm|yarn [run] <script> [safe arguments]
+//           (no cd before Git: Git takes paths, and the folder it runs in decides whose configuration it reads)
 //
 // The command is split into words the way a shell does it, and the words are compared, so
 // `--out"put"=x` is seen as `--output=x`. Options are compared by their full name, because npm and some
 // Git commands also accept a shortened one (`--script-s` for `--script-shell`).
 //
 // This limits mistakes of an agent. It is not a sandbox: a test script runs the project's code.
-import { readFileSync, realpathSync, statSync } from "node:fs";
-import { isAbsolute, relative, resolve, sep } from "node:path";
+import { lstatSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 const [profile, agent] = process.argv.slice(2);
 
@@ -38,7 +39,7 @@ if (input?.agent_type !== agent) process.exit(0); // somebody else: not our busi
 
 if (profile !== "arch" && profile !== "verify") block(`unknown profile "${profile}"`);
 if (!process.env.CLAUDE_PROJECT_DIR) block("CLAUDE_PROJECT_DIR is not set, so the project folder is unknown");
-const root = realpathSync(process.env.CLAUDE_PROJECT_DIR);
+const root = realpathSync.native(process.env.CLAUDE_PROJECT_DIR); // native: with the letter case of the disk
 
 const command = input.tool_input?.command;
 if (typeof command !== "string" || !command.trim()) block("there is no command");
@@ -84,14 +85,22 @@ const inProject = (path) => {
 };
 const real = (path) => {
   try {
-    return statSync(path).isDirectory() ? realpathSync(path) : null;
+    return statSync(path).isDirectory() ? realpathSync.native(path) : null;
   } catch {
     return null;
+  }
+};
+const has = (folder, name) => {
+  try {
+    return Boolean(lstatSync(join(folder, name)));
+  } catch {
+    return false;
   }
 };
 
 let text = command.trim();
 let cwd = typeof input.cwd === "string" && input.cwd ? input.cwd : root;
+let moved = false;
 
 if (profile === "verify" && /^cd[ \t]/.test(text) && text.includes("&&")) {
   const at = text.indexOf("&&");
@@ -101,10 +110,10 @@ if (profile === "verify" && /^cd[ \t]/.test(text) && text.includes("&&")) {
   if (folder.startsWith("-") || isAbsolute(folder) || folder.split("/").includes("..")) {
     block('the folder after cd must be a path inside the project, relative and without ".."');
   }
-  if (folder.split("/").includes("node_modules")) block("node_modules holds other people's scripts, not the project's");
   cwd = real(resolve(cwd, folder));
   if (cwd === null) block(`the folder ${folder} does not exist`);
   if (!inProject(cwd)) block(`the folder ${folder} leads outside the project`);
+  moved = true;
 }
 
 let argv = words(text);
@@ -166,7 +175,32 @@ const GIT = {
   },
 };
 
-const checkGit = ([sub, ...args]) => {
+GIT.blame = {
+  long: list(`abbrev date first-parent ignore-rev incremental line-porcelain minimal porcelain reverse root show-email
+    show-name show-number show-stats since`),
+  short: /^-([bcefglnpstw]|L.*|[MC]\d*)$/s,
+};
+
+// Git takes a folder that looks like a bare repository for one, and starts programs named in its configuration.
+// Such a folder can be committed. Git searches from the current folder upwards and stops at the first .git.
+const checkRepository = () => {
+  for (let folder = real(cwd) ?? block("the current folder does not exist"); ; folder = dirname(folder)) {
+    if (has(folder, "HEAD") && (has(folder, "commondir") || (has(folder, "objects") && has(folder, "refs")))) {
+      block(`${folder} looks like a bare Git repository, and its configuration could start a program`);
+    }
+    if (has(folder, ".git") || folder === dirname(folder)) return;
+  }
+};
+
+const FORMATS = /^(oneline|short|medium|full|fuller|reference|email|mboxrd|raw)$/;
+
+const checkGit = (args) => {
+  if (args[0] === "--no-pager") args = args.slice(1);
+  checkSubcommand(args);
+  checkRepository();
+};
+
+const checkSubcommand = ([sub, ...args]) => {
   if (sub === "branch") {
     if (args.length === 1 && args[0] === "--show-current") return;
     block('of "git branch" only "git branch --show-current" is allowed');
@@ -183,7 +217,11 @@ const checkGit = ([sub, ...args]) => {
     } else if (arg.startsWith("-") && arg !== "-" && !short.test(arg)) {
       block(`the option ${arg} of "git ${sub}" is not on the read-only list`);
     }
-    if (arg.includes("%G")) block('"%G" in a format starts the signature program');
+    const format = arg.match(/^--(?:format|pretty)=(.*)$/s)?.[1];
+    if (format === undefined) continue;
+    if (/%[-+ ]?G/.test(format)) block('"%G" in a format starts the signature program');
+    // Any other word is a name from the configuration, which could hold "%G".
+    if (!FORMATS.test(format) && !/^t?format:|%/.test(format)) block(`the format "${format}" is not a built-in one`);
   }
 };
 
@@ -206,9 +244,14 @@ const TEST_FLAG = new RegExp(
 const TYPECHECK_FLAG = /^(--|--noEmit|--pretty|--no-color|--color)$/;
 const LINT_FLAG = /^(--|--quiet|--max-warnings=\d+|--no-color|--color)$/;
 
+const TEST_NAME = /(^|[._-])(test|spec)s?([._-]|$)/i;
+
 const checkScript = ([tool, ...args]) => {
   const inside = real(cwd);
   if (inside === null || !inProject(inside)) block("the current folder is outside the project");
+  if (/(^|[\\/])node_modules([\\/]|$)/i.test(relative(root, inside))) {
+    block("node_modules holds other people's scripts, not the project's");
+  }
   if (args[0] === "run") args.shift();
   const script = args.shift();
   if (!SCRIPTS.includes(script)) {
@@ -234,15 +277,28 @@ const checkScript = ([tool, ...args]) => {
     if (arg === "false" || arg.startsWith("@") || isAbsolute(arg) || arg.split("/").includes("..")) {
       block(`the argument "${arg}" is not allowed`);
     }
-    // `node --test deploy.mjs` runs that file.
-    if (/\.([cm]?[jt]sx?|sh|py)$/i.test(arg) && !/test|spec/i.test(arg)) block(`"${arg}" does not look like a test file`);
+    // `node --test deploy.mjs` runs that file, and Node.js expands patterns itself.
+    if (/[*?]/.test(arg)) block(`the pattern "${arg}" is not allowed; name one test file or folder`);
+    let file;
+    try {
+      const path = resolve(inside, arg);
+      file = statSync(path).isFile() ? realpathSync.native(path) : null;
+    } catch {
+      if (/[[\]()]/.test(arg)) block(`"${arg}" does not exist, so its brackets would be a pattern`);
+    }
+    if ((file || /\.([cm]?[jt]sx?|sh|py)$/i.test(arg)) && !TEST_NAME.test(basename(file || arg))) {
+      block(`"${arg}" does not look like a test file: "test" or "spec" must be a word of its name`);
+    }
   });
 };
 
 // ----------------------------------------------------------------
 
 const [program, ...args] = argv;
-if (program === "git") checkGit(args);
+if (program === "git") {
+  if (moved) block("cd is allowed only before npm, pnpm and yarn; Git takes a path: git diff -- <folder>");
+  checkGit(args);
+}
 else if (profile === "verify" && ["npm", "pnpm", "yarn"].includes(program)) checkScript(argv);
 else block(`"${program ?? ""}" is not an allowed program`);
 process.exit(0);

@@ -47,7 +47,9 @@ A guarded call is one command: no pipes, redirects, chaining or variables, and G
 - **Allowed scripts run your project's code**, which can do anything you can. A `lint` script that itself contains `--fix` will change files.
 - **Cut-off input:** if the hook input is cut off before the field `agent_type`, it names no caller, and the call passes.
 - **No Node.js:** the guarded agent's call is blocked. Without Node the hook cannot parse its input, so another caller would also be blocked if its input held that agent's `agent_type` pair unescaped in a nested field. `Bash`, `Edit` and `Write` inputs have no such field.
-- **Your Git configuration:** `git diff` still starts an external diff program or text converter if you configured one.
+- **Your Git configuration:** Git read commands still start the programs you configured, such as an external diff, a text converter, a `clean` filter, a file system monitor or a signature check. In a partial clone they can also fetch missing objects from the remote.
+- **Words after `npm test`:** a plain word or a folder is passed on as a test filter, but some tools read it as a task or a program: with `"test": "make test"`, `npm test deploy` also runs `make deploy`, and `node --test` starts the `index.js` of a folder.
+- **`CDPATH`:** if you export this variable in bash, `cd <folder>` can lead to another folder than the one the guard checked. Do not export it.
 - **The researcher** is only told not to send project content to the web. That is an instruction, not a technical block.
 - **Absolute paths to npm or pnpm are blocked.** If the bare name does not work in the agent's shell, the main session runs the checks and hands the results to `plan-verifier`. The same applies to projects that use another tool.
 - Other agents and the main session are not guarded at all.

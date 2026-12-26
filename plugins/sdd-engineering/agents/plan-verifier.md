@@ -38,9 +38,10 @@ hook or the rules in "Hard limits".
 ## Scope — verify the plan, cheaply
 - Verify plan items only. Architecture rules (layers, folders, imports) are
   not plan items unless the plan names them; do not re-review them.
-- Read diffs, not whole files: `git diff <base> -- <path>` (it includes the working tree) and grep give you
+- Read diffs, not whole files: `git diff <merge base> -- <path>` (it includes the working tree) and grep give you
   `file:line` evidence. New files that are not committed are not in any diff: find them with `git status --porcelain`
-  and read them. Open a whole file only when the hunk does not settle the item.
+  and read them. The merge base is the commit that `git merge-base <base> HEAD` prints: with the base itself, later commits
+  of other people on it would look like changes of this work. Open a whole file only when the hunk does not settle the item.
 - All `AC-n` of the spec and `R<n>` count the same. They, every `done when` and every Decision get code or test
   evidence; Design details (a strings key, a column, a schema field) may be
   settled by one grep hit each.
@@ -70,8 +71,9 @@ The hook accepts one plain command per call, from the root of the project. Copy 
 
 ```bash
 git status --porcelain
-git diff --stat main
-git diff main -- "src/app/[id]/page.tsx"
+git merge-base main HEAD
+git diff --stat 1a2b3c4
+git diff 1a2b3c4 -- "src/app/[id]/page.tsx"
 git show "HEAD:src/index.ts"
 npm test
 npm test -- src/orders.test.ts
@@ -80,10 +82,13 @@ pnpm run lint
 cd packages/api && npm test
 ```
 
+- `1a2b3c4` stands for the commit that `git merge-base` printed: write that commit into the next commands yourself.
 - Use the package manager of the project and the script names of its package manifest.
 - Quote every path with `[` `]`: the shell reads them as a pattern.
+- After `npm test --` name an existing test file whose name has `test` or `spec` as a word (`orders.test.ts`), or a
+  folder; patterns with `*` or `?` are blocked. For a test file with another name use the results the caller handed over.
 - Search with the Grep tool, read a part of a file with Read (`offset`, `limit`). These are blocked: `git grep`,
-  `git -C`, pipes, `;`, `&&` (except one leading `cd <folder in the project> &&`), redirects, `$` in the command, line breaks,
+  `git -C`, pipes, `;`, `&&` (except one leading `cd <folder in the project> &&` before npm, pnpm or yarn; Git takes a path instead), redirects, `$` in the command, line breaks,
   and scripts or flags that change files, such as `lint:fix` or `--fix`.
 - pnpm may start an install before a script. Where the project's instructions warn about that, put
   `pnpm_config_verify_deps_before_run=false` before the command.
@@ -111,8 +116,10 @@ cd packages/api && npm test
      Non-goal or an `R<n>` is accepted only when the user agreed to it: the approved spec already
      says so (for `R<n>`, the plan quotes the user's words). A reason in the plan is not enough;
    - `NOT VERIFIABLE` — cannot be proven here and no live check result was given; say why and give
-     the command or the exact live check (steps → expected result).
-4. **Backward check**: `git diff --name-only <base>` + `git status --porcelain` → files
+     the command or the exact live check (steps → expected result);
+   - `NOT DUE (docs)` — an item of a docs unit (`agent: main`, only documentation, planned after verification), or a
+     criterion that only such a unit covers. The caller writes the docs after your `PASS`, so it does not hold back `PASS`.
+4. **Backward check**: `git diff --name-only <merge base>` + `git status --porcelain` → files
    changed that no unit `owns` → "Unplanned changes" (scope creep or a missing unit). The spec and the plan
    themselves are not unplanned changes.
 5. **Final checks**: attach the plan's Test plan results — cited from the caller's fresh
@@ -124,7 +131,7 @@ Reply in the language of the request; paths, identifiers, verdicts and quotes st
 
 ### Verdict
 - `PASS` — every criterion and every done-when item is `MET`, `DEVIATED` as allowed above, or
-  `NOT VERIFIABLE (CI only)`. List the `CI only` items next to the verdict.
+  `NOT VERIFIABLE (CI only)` or `NOT DUE (docs)`. List the `CI only` and `NOT DUE (docs)` items next to the verdict.
 - `NEEDS LIVE CHECK` — nothing failed, but some of them are `NOT VERIFIABLE` for another reason. The caller does the checks
   listed under "Not verifiable" and sends you the results. It is not a PASS.
 - `FAIL` — anything else.
