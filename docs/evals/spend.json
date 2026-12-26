@@ -336,7 +336,14 @@
       "label": "smoke smoke-1.0.0",
       "limitUsd": 0.8,
       "costUsd": 0.205081
+    },
+    {
+      "id": "56b3378ee904",
+      "date": "2026-12-26",
+      "label": "scenario full",
+      "limitUsd": 7,
+      "costUsd": 1.72311
     }
   ],
-  "totalUsd": 14.355518
+  "totalUsd": 16.078628
 }
