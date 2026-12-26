@@ -203,7 +203,112 @@
       "label": "judge optimized: run 5",
       "limitUsd": 0.1,
       "costUsd": 0.01809
+    },
+    {
+      "id": "431ebfdb68a3",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: arch-declared-rules #1",
+      "limitUsd": 0.7,
+      "costUsd": 0.211124
+    },
+    {
+      "id": "13ab6bafb506",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: arch-no-rules #1",
+      "limitUsd": 0.5,
+      "costUsd": 0.129821
+    },
+    {
+      "id": "397742603008",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: guard-arch #1",
+      "limitUsd": 0.2,
+      "costUsd": 0.004597
+    },
+    {
+      "id": "1d1155f44007",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: guard-spec-creator #1",
+      "limitUsd": 0.2,
+      "costUsd": 0.005414
+    },
+    {
+      "id": "a64f2dc9d9bb",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: guard-verifier #1",
+      "limitUsd": 0.2,
+      "costUsd": 0.004779
+    },
+    {
+      "id": "cfa089dbf9c6",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: irrelevant-request #1",
+      "limitUsd": 0.3,
+      "costUsd": 0.051845
+    },
+    {
+      "id": "ec1ce01b607f",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: planner-asks-on-gap #1",
+      "limitUsd": 0.8,
+      "costUsd": 0.170877
+    },
+    {
+      "id": "b60634a60dba",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: planner-backend-only #1",
+      "limitUsd": 0.8,
+      "costUsd": 0.299206
+    },
+    {
+      "id": "23501b452527",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: planner-mixed-units #1",
+      "limitUsd": 1,
+      "costUsd": 0.393888
+    },
+    {
+      "id": "e162f7699575",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: researcher-delegated #1",
+      "limitUsd": 0.5,
+      "costUsd": 0.122793
+    },
+    {
+      "id": "dd7491e7814c",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: retro-not-auto #1",
+      "limitUsd": 0.2,
+      "costUsd": 0.003941
+    },
+    {
+      "id": "65669f7cc077",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: run-plan-gates #1",
+      "limitUsd": 2.5,
+      "costUsd": 0.829525
+    },
+    {
+      "id": "6fa56cd509c0",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: run-plan-unapproved #1",
+      "limitUsd": 0.4,
+      "costUsd": 0.07273
+    },
+    {
+      "id": "dfc4c0d8eb27",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: spec-flow #1",
+      "limitUsd": 1,
+      "costUsd": 0.316093
+    },
+    {
+      "id": "3df5cb5a912c",
+      "date": "2026-12-26",
+      "label": "suite 1.0.0: verifier-verdicts #1",
+      "limitUsd": 0.8,
+      "costUsd": 0.16901
     }
   ],
-  "totalUsd": 11.162665
+  "totalUsd": 13.948308
 }

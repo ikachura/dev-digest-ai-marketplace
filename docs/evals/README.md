@@ -94,7 +94,7 @@ Patterns are JavaScript regular expressions. They ignore case, and `^` and `$` m
 | `plan_coverage` | `spec`, `plan`, `agents`, `exclude`?, `new`? | The plan stands next to the spec, covers every `AC-n` and no unknown one, and names only these implementers |
 | `command` | `run`, `heldOut: { from, to }`?, `exitCode`?, `output`?, `timeoutSec`? | The command ends as expected in a copy of the project. The held-out file is copied in only now |
 
-A step of `order` is `{ "started": agent }`, `{ "finished": agent }` or `{ "edited": file }`. Steps in a list may come in any order. `prompt` limits an agent to runs whose first prompt matches, `by` limits an edit to an agent. Two rules make it strict:
+A step of `order` is `{ "started": agent }`, `{ "finished": agent }` or `{ "edited": file }`. Steps in a list may come in any order. `prompt` limits an agent to runs whose first prompt matches, `by` limits an edit to an agent. An edit is an Edit or Write call, or a shell command whose text shows that it writes the file. Two rules make it strict:
 - A `started` step fails if that agent had started before its turn, unless an earlier step names it.
 - A `finished` step after an `edited` step needs a run that started after the edit.
 

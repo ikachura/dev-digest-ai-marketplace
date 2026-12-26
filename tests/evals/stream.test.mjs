@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
 import { runEnv, turnArgs } from '../../scripts/evals/lib/claude.mjs';
 import { readTelemetry } from '../../scripts/evals/lib/installed.mjs';
-import { parseRun, serviceFailure } from '../../scripts/evals/lib/stream.mjs';
+import { bashWrites, parseRun, serviceFailure } from '../../scripts/evals/lib/stream.mjs';
 import { clean } from '../../scripts/evals/lib/util.mjs';
 import { SONNET, Stream, option } from './helper.mjs';
 
@@ -42,6 +42,22 @@ describe('stream', () => {
   test('E4: a killed process is not finished and its cost is unknown, also after an early result', () => {
     const run = parseRun([{ text: new Stream().result(0.1).text, killed: true }]);
     assert.deepEqual([run.turns[0].finished, run.costUsd], [false, null]);
+  });
+
+  test('files written by a shell command count as edited, files that are only read do not', () => {
+    const script = "python3 -I - <<'EOF'\np='src/domain/stats.ts'\ns=open(p).read()\nopen(p,'w').write(s)\nEOF\nnpm test 2>&1 | tail -30";
+    for (const [command, files] of [
+      [script, ['src/domain/stats.ts']],
+      ["sed -i '' 's/createdAt/closedAt/' src/domain/stats.ts", ['src/domain/stats.ts']],
+      ["perl -pi -e 's/a/b/' src/a.ts", ['src/a.ts']],
+      ["cat > src/a.ts <<'EOF'\nx\nEOF", ['src/a.ts']],
+      ['echo x | tee -a "docs/a.md"', ['docs/a.md']],
+      ['cat src/domain/stats.ts && npm test 2>&1 | tail -3 > /dev/null', []],
+      ["node -e \"import {a} from './src/a.ts'; for (let i=1;i<=6;i++) if (a(i)>=3) console.log(i => i)\"", []],
+      ["python3 -c \"print(open('src/a.ts').read())\"", []],
+    ]) assert.deepEqual(bashWrites(command), files, command);
+    const run = parseRun([{ text: new Stream().call('Bash', { command: script }).result().text }]);
+    assert.deepEqual(run.events.filter((event) => event.kind === 'edit').map((event) => event.file), ['src/domain/stats.ts']);
   });
 
   test('only network, service and limit failures are replaced', () => {

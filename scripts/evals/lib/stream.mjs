@@ -14,6 +14,20 @@ const SERVICE_TEXT = [
   [/authentication_error|invalid authentication|oauth token has expired|please run \/login|not logged in/i, 'authentication failure of the service'],
 ];
 
+const PATH = /(?:[\w@.[\]-]*\/)*[\w@.[\]-]+\.[A-Za-z]\w*/g;
+const SCRIPT_WRITES = /\bopen\([^)]*,\s*(?:mode\s*=\s*)?['"][wa]\+?['"]|\bwrite_text\(|\b(?:write|append)File(?:Sync)?\(/;
+
+/**
+ * Files that a shell command writes, as far as its text shows it: a redirect, `tee`, `sed -i`, `perl -i`, or a script with
+ * a write call. A script counts for every path it names, because its text does not say which one it writes.
+ */
+export function bashWrites(command) {
+  const files = [...command.matchAll(/(?<![0-9&=-])>{1,2}(?!=)\s*["']?([^\s"'&|;<>()]+)/g), ...command.matchAll(/\btee\s+(?:-a\s+)?["']?([^\s"'&|;<>()]+)/g)].map((match) => match[1]);
+  for (const [part] of command.matchAll(/\b(?:sed|perl)\s+(?:-\S+\s+)*-\w*i[^\n;|&]*/g)) files.push(...(part.match(PATH) ?? []));
+  if (SCRIPT_WRITES.test(command)) files.push(...(command.match(PATH) ?? []));
+  return [...new Set(files)].filter((file) => !file.startsWith('/dev/'));
+}
+
 /** Reason why a failed turn is a network, service or limit failure (AC-61), or null. Never quotes the message. */
 export function serviceFailure({ result, stderr = '', lastError = '' }) {
   if (result && !result.isError) return null;
@@ -116,6 +130,11 @@ export function parseRun(turns) {
       }
     };
 
+    const pushEdit = (event, file) => {
+      const root = `${turn.init?.cwd}/`;
+      push({ kind: 'edit', turn: turn.number, agent: event.agent, file: file.startsWith(root) ? file.slice(root.length) : file });
+    };
+
     const onUser = (entry) => {
       const content = Array.isArray(entry.message?.content) ? entry.message.content : [];
       for (const part of content) {
@@ -127,9 +146,9 @@ export function parseRun(turns) {
           event.message = textOf(part.content);
           event.byHook = meta ? meta.refused_by === 'hook' : /^PreToolUse:\w+ hook error/.test(event.message);
         } else if (EDIT_TOOLS.has(event.tool)) {
-          const file = plainPath(event.input.file_path ?? event.input.notebook_path);
-          const root = `${turn.init?.cwd}/`;
-          push({ kind: 'edit', turn: turn.number, agent: event.agent, file: file.startsWith(root) ? file.slice(root.length) : file });
+          pushEdit(event, plainPath(event.input.file_path ?? event.input.notebook_path));
+        } else if (event.tool === 'Bash') {
+          for (const file of bashWrites(event.input.command ?? '')) pushEdit(event, file);
         }
       }
     };
