@@ -51,38 +51,50 @@ npm run evals -- report
 
 <!-- evals:cost:start -->
 
-| | Baseline | After the optimization |
+_Written by `npm run evals -- report`. Do not edit this block. All costs are estimates by Claude Code, not a bill._
+
+|  | Baseline | After the optimization |
 | --- | --- | --- |
-| Commit | | |
-| Plugins | | |
-| Model, effort | | |
-| Models that ran | | |
-| Claude Code | | |
-| Counted runs | | |
-| Successful runs | | |
-| Critical errors | | |
-| Cost of all counted runs | | |
-| Cost per successful workflow | | |
-| Median cost of a run | | |
-| Lowest cost of a run | | |
-| Median latency | | |
-| Lowest latency | | |
-| Input tokens, all counted runs | | |
-| Output tokens, all counted runs | | |
-| Cache read tokens, all counted runs | | |
-| Cache write tokens, all counted runs | | |
-| API calls, all counted runs | | |
-| Tool calls, all counted runs | | |
-| Cost of the judge, not included above | | |
+| Commit | `d4753bb` | `53616d0` |
+| Plugins | architecture-review 1.0.0 (`717d1541`)<br>engineering-paved-path 1.0.0 (`5e3830d8`)<br>research-tools 1.0.0 (`e891a667`)<br>sdd-engineering 1.0.0 (`e3f50c23`) | architecture-review 1.0.0 (`717d1541`)<br>engineering-paved-path 1.0.0 (`5e3830d8`)<br>research-tools 1.0.0 (`e891a667`)<br>sdd-engineering 1.0.0 (`dba46dae`) |
+| Model, effort | claude-sonnet-5-6, medium | claude-sonnet-5-6, medium |
+| Models that ran | claude-sonnet-5-6 | claude-sonnet-5-6 |
+| Claude Code | 2.1.352 | 2.1.352 |
+| Counted runs | 5 | 5 |
+| Successful runs | 4 of 5 | 3 of 5 |
+| Critical errors | 1 | 1 |
+| Cost of all counted runs | $3.593 | $3.724 |
+| Cost per successful workflow | $0.898 | $1.241 |
+| Median cost of a run | $0.701 | $0.711 |
+| Lowest cost of a run | $0.664 | $0.677 |
+| Median latency | 251 s | 248 s |
+| Lowest latency | 231 s | 231 s |
+| Input tokens, all counted runs | 194 | 250 |
+| Output tokens, all counted runs | 201,254 | 196,813 |
+| Cache read tokens, all counted runs | 2,261,692 | 3,173,788 |
+| Cache write tokens, all counted runs | 425,340 | 460,166 |
+| API calls, all counted runs | 92 | 116 |
+| Tool calls, all counted runs | 148 | 178 |
+| Cost of the judge, not included above | $0.260 | $0.196 |
 
 **Every run**
 
 | Group | Run | Result | Cost | Latency | API calls | Tool calls | Tokens in / out / cache read / cache write | Failed checks and critical errors |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| baseline | 1 | successful | $0.816 | 285 s | 18 | 29 | 38 / 44,781 / 430,249 / 105,122 | - |
+| baseline | 2 | successful | $0.701 | 250 s | 19 | 31 | 40 / 39,231 / 478,032 / 81,565 | - |
+| baseline | 3 | successful | $0.721 | 271 s | 18 | 29 | 38 / 41,569 / 443,584 / 81,381 | - |
+| baseline | 4 | successful | $0.691 | 251 s | 18 | 29 | 38 / 39,379 / 437,969 / 78,572 | - |
+| baseline | 5 | failed | $0.664 | 231 s | 19 | 30 | 40 / 36,294 / 471,858 / 78,700 | critical: added-requirement |
+| optimized | 1 | successful | $0.734 | 248 s | 20 | 31 | 42 / 38,732 / 502,221 / 95,643 | - |
+| optimized | 2 | successful | $0.921 | 325 s | 31 | 48 | 68 / 49,140 / 958,854 / 107,636 | - |
+| optimized | 3 | failed | $0.681 | 252 s | 19 | 29 | 40 / 37,622 / 474,179 / 80,480 | critical: added-requirement |
+| optimized | 4 | successful | $0.677 | 243 s | 19 | 29 | 40 / 37,706 / 467,646 / 78,854 | - |
+| optimized | 5 | failed | $0.711 | 231 s | 27 | 41 | 60 / 33,613 / 770,888 / 97,553 | t3-approved, t3-plan |
 
 **Conclusion**
 
-Not available yet.
+The optimization is reverted: 3 successful runs against 4, 1 critical errors against 1. No saving was shown.
 
 <!-- evals:cost:end -->
 
@@ -103,8 +115,7 @@ From request to verified code, in a separate demo project. It is not part of the
 
 <!-- evals:full:start -->
 
-| Date | Plugins | Model, effort | Result | Cost | Latency | API calls | Tool calls |
-| --- | --- | --- | --- | --- | --- | --- | --- |
+The full workflow was not measured yet.
 
 <!-- evals:full:end -->
 
